@@ -1,0 +1,126 @@
+import { ArrowRight, BookOpen, Code2, Gamepad2, GraduationCap, LineChart, Presentation } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Badge, Card, CardTeal, Progress, SectionTitle } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { moduleProgress, loadTracker, type TrackerState } from "../lib/tracker";
+import { withBase } from "../lib/utils";
+
+const MODULES = [
+  { id: "M1", title: "Architectural Foundations", focus: "Principles, quality attributes, coupling & cohesion", prereqs: [] as string[] },
+  { id: "M2", title: "Frontend Architecture", focus: "Composition, state tiers, boundaries", prereqs: ["M1"] },
+  { id: "M3", title: "Hexagonal & Domain-Driven", focus: "Ports, aggregates, use cases, error strategy", prereqs: ["M1"] },
+  { id: "M4", title: "System Design Essentials", focus: "Scaling, caching, queues, consistency", prereqs: ["M3"] },
+  { id: "M5", title: "Governance", focus: "ADRs, fitness functions, drift, strangler", prereqs: ["M2", "M3"] },
+  { id: "M6", title: "Capstone: TaskFlow", focus: "Build, embed, defend — the reference app", prereqs: ["M1", "M2", "M3", "M4", "M5"] },
+];
+
+const QUICK_LINKS = [
+  { to: "/books", icon: BookOpen, title: "Read the book", desc: "10 chapters + 3 appendices, searchable, with rigor toggles" },
+  { to: "/tutorials", icon: Code2, title: "Build TaskFlow", desc: "Parts 00–06, every step verified against the shipped app" },
+  { to: "/lab", icon: Presentation, title: "Run the live app", desc: "TaskFlow embedded in client-side sandbox mode" },
+  { to: "/game", icon: Gamepad2, title: "Play StackTown", desc: "3D capacity-planning simulator with SLO scoring" },
+  { to: "/tracker", icon: LineChart, title: "Track mastery", desc: "Quizzes, labs, exports — all local, nothing leaves your browser" },
+  { to: "/training", icon: GraduationCap, title: "Get the guides", desc: "Slide deck, trainer guide, student guide, workbook PDFs" },
+];
+
+export default function Home() {
+  const [tracker, setTracker] = useState<TrackerState | null>(null);
+  useEffect(() => {
+    const t = loadTracker(window.localStorage);
+    setTracker(t);
+    const onChange = () => setTracker(loadTracker(window.localStorage));
+    window.addEventListener("tracker-changed", onChange);
+    return () => window.removeEventListener("tracker-changed", onChange);
+  }, []);
+
+  return (
+    <div className="space-y-10">
+      <section className="overflow-hidden rounded-3xl border border-[color:var(--color-line)] bg-[color:var(--color-surface)]">
+        <div className="grid md:grid-cols-2">
+          <div className="p-7 sm:p-10">
+            <div className="kicker mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--color-orange)]">Draft Edition · Free &amp; Open Source</div>
+            <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold leading-tight text-[color:var(--color-teal-deep)] sm:text-4xl">
+              Architecting Resilient Software
+            </h1>
+            <p className="mt-1 text-lg text-[color:var(--color-inksub)]">From Principles to Production</p>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[color:var(--color-inksub)]">
+              A complete course for working developers: six modules from SOLID to system design and governance,
+              taught through one runnable hexagonal TypeScript application — with a workbook of graded labs,
+              a 3D simulator, and an embedded live app. Everything ships in this repository and runs offline.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to="/books/ch01">Start reading <ArrowRight size={16} aria-hidden="true" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link to="/lab">Open the live app</Link>
+              </Button>
+            </div>
+          </div>
+          <div className="relative min-h-56 border-t border-[color:var(--color-line)] md:border-l md:border-t-0">
+            <img
+              src={withBase("art/cartoons/hero-portal.png")}
+              alt="Isometric illustration of a miniature infrastructure city: server racks, a cache tower, a queue conveyor and a gateway arch connected by teal paths"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle kicker="Your progress" title="Six modules, tracked locally" sub="Progress is computed from pages you visit, labs you tick and quizzes you pass — stored only in this browser, exportable any time." />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {MODULES.map((m) => {
+            const p = tracker ? moduleProgress(tracker, m.id) : { percent: 0, visited: 0, total: 1 };
+            return (
+              <Card key={m.id} className={m.id === "M6" ? "border-l-4 border-l-[color:var(--color-orange)]" : "border-l-4 border-l-[color:var(--color-teal)]"}>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <Badge tone={m.id === "M6" ? "orange" : "teal"}>{m.id}</Badge>
+                  <span className="font-[family-name:var(--font-num)] text-xs text-[color:var(--color-inksub)]">{p.percent}%</span>
+                </div>
+                <h3 className="font-semibold text-[color:var(--color-ink)]">{m.title}</h3>
+                <p className="mt-1 min-h-10 text-xs leading-relaxed text-[color:var(--color-inksub)]">{m.focus}</p>
+                <Progress value={p.percent} className="mt-3" />
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {m.prereqs.length === 0
+                    ? <Badge tone="muted">no prerequisites</Badge>
+                    : m.prereqs.map((pre) => <Badge key={pre} tone="orange">prereq {pre}</Badge>)}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-[color:var(--color-inksub)]">
+          Prerequisite chips are machine-readable per module and rendered as non-blocking warnings — start anywhere, the course still works.
+        </p>
+      </section>
+
+      <section>
+        <SectionTitle kicker="The portal" title="Everything is interactive" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {QUICK_LINKS.map(({ to, icon: Icon, title, desc }) => (
+            <Link key={to} to={to} className="group">
+              <CardTeal className="h-full transition-shadow group-hover:shadow-md">
+                <Icon size={20} className="text-[color:var(--color-teal)]" aria-hidden="true" />
+                <h3 className="mt-2 font-semibold">{title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[color:var(--color-inksub)]">{desc}</p>
+              </CardTeal>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-[color:var(--color-line)] bg-[color:var(--color-teal-soft)] p-6 sm:p-8">
+        <h2 className="font-[family-name:var(--font-heading)] text-xl font-bold text-[color:var(--color-teal-deep)]">About the author</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[color:var(--color-ink)]">
+          Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified Technical Trainer based
+          in Singapore. He works at the intersection of agentic AI engineering and cybersecurity operations, designing
+          secure, AI-augmented systems for high-stakes environments. Through training in Singapore and regulated industries,
+          he helps engineers and technical leaders move from experimental AI pilots to resilient production systems.
+        </p>
+        <Button asChild variant="outline" className="mt-4"><Link to="/about">Course credits &amp; source materials</Link></Button>
+      </section>
+    </div>
+  );
+}

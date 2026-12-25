@@ -1,0 +1,113 @@
+# Architecture Mastery
+
+**Architecting Resilient Software — From Principles to Production.** A complete, FOSS educational ecosystem: a course book, a hands-on workbook with full answer keys, a multi-part build-along tutorial series, a slide deck with speaker notes, trainer and student guides, a built hexagonal reference application, a 3D systems simulator, and an interactive learning portal — one repository, publishable to GitHub Pages with a single workflow.
+
+> **Draft Edition** — every artefact is complete and reviewed; the draft label marks a living text refined with each cohort. Code is MIT; text, books, guides, diagrams and cartoons are CC BY-SA 4.0. Everything runs offline and nothing ships proprietary.
+
+---
+
+## What you get
+
+| Directory | Contents |
+| --- | --- |
+| `books/` | **Main Book** (10 chapters + glossary, source map, data dictionary appendices) and **Companion Workbook** (12 labs, worksheets, complete worked answer keys) — each as `.docx` + `.pdf` |
+| `tutorials/` | Parts 00–06: scaffold → domain ring → application ring → adapters & mock server → UI & portal embed → governance & deployment. Every step follows **Target → Concept → Implementation → Verification** |
+| `training/` | **Slide deck** (42 slides, speaker notes on every slide) `.pptx` + `.pdf`, plus **Trainer Guide** and **Student Guide** (`.docx` + `.pdf`) |
+| `app/` | **TaskFlow** — the reference application: a hexagonal TypeScript task manager with a pure domain ring, six use cases over four ports, three swappable persistence adapters, an in-page mock server, 48 tests, and a boundaries lint config that enforces the architecture |
+| `website/` | The **portal**: online reader (books + workbook + guides + tutorials, search, rigor toggles, syntax highlighting), the embedded live app with reset/sandbox controls, the StackTown 3D simulator, a dynamic content library (IndexedDB), and the mastery tracker (localStorage) with JSON/CSV problem-bank export and printable worksheets |
+| `checks/` | Eight runnable verification scripts with explicit pass conditions (license audit, artifact audit, bundle budget, offline fallback, tracker round-trip, ARIA heuristics, embedded-app smoke, simulation fixtures) |
+| `content/` | The single source of truth for all course text (consumed by the document pipeline and the portal's reader) |
+| `assets/` | Architecture diagrams and module cartoons produced for the course |
+
+---
+
+## Quick start
+
+```bash
+# 1) Reference application (TypeScript 5, Node 22 LTS)
+cd app
+npm ci
+npm test          # 48 tests — domain, use cases, contract suite, UI contract
+npm run check     # typecheck + boundaries lint + tests + build
+
+# 2) Portal (React 19 + Vite)
+cd ../website
+npm ci
+npm run sync      # copy course content, art, PDFs into public/
+npm run dev       # http://localhost:5173
+
+# 3) Governance battery
+cd ..
+node checks/run-all-checks.mjs --built
+```
+
+## Publish to GitHub Pages
+
+The repository is structured to be pushed as-is — as a monorepo, or with `website/` copied into its own repository (the workflow and base configuration are identical).
+
+1. **Push it**
+
+   ```bash
+   git init
+   git add .
+   git commit -m "Architecture Mastery — Draft Edition"
+   git branch -M main
+   git remote add origin https://github.com/<your-account>/architecture-mastery.git
+   git push -u origin main
+   ```
+
+2. **Turn on Pages**: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+3. **Watch the workflow** (`.github/workflows/deploy-pages.yml`): it runs `npm ci` with the npm cache, builds `app/` (gates: typecheck, boundaries lint, 48 tests), builds the portal with `VITE_BASE: /<repo-name>/`, copies `dist/index.html → dist/404.html`, runs the checks battery, and publishes `website/dist` with the official Pages actions.
+
+4. Your site is live at `https://<your-account>.github.io/architecture-mastery/` — deep links such as `/architecture-mastery/books/ch05` survive refresh via the 404 fallback, and the embedded app resolves under the sub-path because it is built with relative base `./`.
+
+**Local verification of the sub-path behaviour** (what CI does, on your machine):
+
+```bash
+cd website
+VITE_BASE=/architecture-mastery/ npm run build
+npx serve dist -s
+# open http://localhost:3000/architecture-mastery/
+```
+
+## The deployment guarantees (why the checks exist)
+
+| Guarantee | Enforced by |
+| --- | --- |
+| `base = process.env.VITE_BASE ?? "/"` | `website/vite.config.ts` (read it) |
+| `BrowserRouter basename={import.meta.env.BASE_URL}` | `website/src/main.tsx` |
+| No hard-coded `/` asset paths — anywhere, including the embedded app | `checks/check-offline-fallback.mjs` + `website/scripts/copy-404.mjs` (fails the build) |
+| `dist/index.html → dist/404.html` | the portal build script, asserted by the checks |
+| Embedded bundle resolves on Pages sub-paths | `app/vite.config.ts` uses `base: "./"`; verified by `check-embedded-app.mjs` |
+| No `node_modules/` ships in archives | packaging convention; `npm ci` restores exactly (both lockfiles committed) |
+| FOSS licenses attributed | `checks/check-license-audit.mjs` against `THIRD_PARTY_NOTICES.md` |
+| Bundle budget (≤ 4 MB total JS) | `checks/check-bundle-budget.mjs` |
+| Tracker data survives import/export | `checks/check-tracker.mjs` (round-trips the shipped module) |
+| Simulation scores match the documented formulas | `checks/check-simulation.mjs` (fixture towns) |
+| Keyboard/ARIA basics | `checks/check-a11y.mjs` (static heuristics) |
+
+## Learning paths
+
+- **6-week cohort** — two 3-hour sessions per week; timetable in the Trainer Guide, session notes in the Student Guide, graded labs in the Workbook, capstone defence under the 10-line rubric.
+- **2-day intensive** — the compressed run of show is mapped in the Trainer Guide (Part 1, Format B).
+- **Self-paced** — read the book, follow the tutorials, tick labs in the portal's tracker (everything is local; export your progress any time).
+
+## The Four-Question Framework
+
+Every major concept in the course is treated through the same four questions: **What** is it, **Why** does it matter, **When** do you use it (and when deliberately not), and **How** does it work in practice. The framework is introduced in Chapter 1 and applied to roughly thirty concepts — it is the course's habit-forming spine.
+
+## Pitfall labs
+
+Five named traps, each with a reproducible scenario and a corrective derivation: **The Helpful Helper** (M1), **The Boundary Breach** (M2), **The Leaky Adapter** (M3), **The Premature Cache** (M4), **The Drifting Architecture** (M5). Each lives in the workbook with its self-check and revealed answer.
+
+## About the author
+
+**Sean Wong** is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified Technical Trainer based in Singapore. He works at the intersection of agentic AI engineering and cybersecurity operations, designing secure, AI-augmented systems for high-stakes environments. Through training in Singapore and regulated industries, he helps engineers and technical leaders move from experimental AI pilots to resilient production systems.
+
+## Source materials & licenses
+
+The curriculum was grounded in public FOSS reference repositories provided with the brief (programming-principles, system-design-react-code-examples, Uber RIBs, eslint-plugin-boundaries, backend-cheats, domain-driven-hexagon, plus a curated architecture reading list). They are used conceptually; nothing from them is redistributed. Full mapping in the main book's Appendix B; third-party attribution in `THIRD_PARTY_NOTICES.md`.
+
+- **Code** (`app/`, `website/`, `checks/`, tooling): **MIT** — see `LICENSE`.
+- **Text, books, guides, deck text, diagrams, cartoons**: **CC BY-SA 4.0**.

@@ -1,0 +1,105 @@
+/** Content loading + document model for the online reader (master prompt §4.8). */
+import { withBase } from "./utils";
+
+export type DocKind = "book" | "workbook" | "tutorial" | "guide";
+
+export interface DocMeta {
+  id: string;          // e.g. "ch01" | "part-00-introduction" | "wb-m3" | "student-guide"
+  kind: DocKind;
+  title: string;
+  path: string;        // path under /content/, e.g. "books/ch01.md"
+  module?: string;     // M1..M6
+  order: number;
+}
+
+export interface DocumentSegment {
+  type: "html" | "rigor";
+  html: string;
+  rigor?: "key" | "deep" | "applied";
+  title?: string;
+}
+
+export const DOCUMENT_MANIFEST: DocMeta[] = [
+  { id: "ch01", kind: "book", title: "Ch 1 — Why Software Architecture Matters", path: "books/ch01.md", module: "M1", order: 1 },
+  { id: "ch02", kind: "book", title: "Ch 2 — Principles That Survive Production", path: "books/ch02.md", module: "M1", order: 2 },
+  { id: "ch03", kind: "book", title: "Ch 3 — Quality Attributes & Decisions", path: "books/ch03.md", module: "M1", order: 3 },
+  { id: "ch04", kind: "book", title: "Ch 4 — Frontend Architecture", path: "books/ch04.md", module: "M2", order: 4 },
+  { id: "ch05", kind: "book", title: "Ch 5 — Hexagonal & Domain-Driven", path: "books/ch05.md", module: "M3", order: 5 },
+  { id: "ch06", kind: "book", title: "Ch 6 — System Design Essentials", path: "books/ch06.md", module: "M4", order: 6 },
+  { id: "ch07", kind: "book", title: "Ch 7 — Governance", path: "books/ch07.md", module: "M5", order: 7 },
+  { id: "ch08", kind: "book", title: "Ch 8 — The TaskFlow Reference App", path: "books/ch08.md", module: "M6", order: 8 },
+  { id: "ch09", kind: "book", title: "Ch 9 — Architecture in the Age of AI", path: "books/ch09.md", module: "M6", order: 9 },
+  { id: "ch10", kind: "book", title: "Ch 10 — Capstone: Design, Build, Defend", path: "books/ch10.md", module: "M6", order: 10 },
+  { id: "appendix-a", kind: "book", title: "Appendix A — Glossary", path: "books/appendix-a.md", order: 11 },
+  { id: "appendix-b", kind: "book", title: "Appendix B — Sources & Further Reading", path: "books/appendix-b.md", order: 12 },
+  { id: "appendix-c", kind: "book", title: "Appendix C — TaskFlow Data Dictionary", path: "books/appendix-c.md", order: 13 },
+  { id: "wb00", kind: "workbook", title: "Workbook — Orientation", path: "workbook/wb00.md", order: 20 },
+  { id: "wb-m1", kind: "workbook", title: "Module 1 Labs — Principles & Coupling", path: "workbook/wb-m1.md", module: "M1", order: 21 },
+  { id: "wb-m2", kind: "workbook", title: "Module 2 Labs — Composition & Boundaries", path: "workbook/wb-m2.md", module: "M2", order: 22 },
+  { id: "wb-m3", kind: "workbook", title: "Module 3 Labs — Hexagonal & DDD", path: "workbook/wb-m3.md", module: "M3", order: 23 },
+  { id: "wb-m4", kind: "workbook", title: "Module 4 Labs — Scaling & Caching", path: "workbook/wb-m4.md", module: "M4", order: 24 },
+  { id: "wb-m5", kind: "workbook", title: "Module 5 Labs — Governance", path: "workbook/wb-m5.md", module: "M5", order: 25 },
+  { id: "wb-m6", kind: "workbook", title: "Module 6 — Capstone & Rubric", path: "workbook/wb-m6.md", module: "M6", order: 26 },
+  { id: "student-guide", kind: "guide", title: "Student Guide", path: "guides/student-guide.md", order: 30 },
+  { id: "trainer-guide", kind: "guide", title: "Trainer Guide (facilitator copy)", path: "guides/trainer-guide.md", order: 31 },
+];
+
+export const TUTORIAL_PARTS: DocMeta[] = [
+  { id: "part-00-introduction", kind: "tutorial", title: "Part 00 — Introduction & Setup", path: "tutorials/part-00-introduction.md", order: 0 },
+  { id: "part-01-scaffold", kind: "tutorial", title: "Part 01 — Project Scaffold", path: "tutorials/part-01-scaffold.md", order: 1 },
+  { id: "part-02-domain", kind: "tutorial", title: "Part 02 — The Domain Ring", path: "tutorials/part-02-domain.md", module: "M3", order: 2 },
+  { id: "part-03-application", kind: "tutorial", title: "Part 03 — Application Ring & Ports", path: "tutorials/part-03-application.md", module: "M3", order: 3 },
+  { id: "part-04-adapters", kind: "tutorial", title: "Part 04 — Adapters & Mock Server", path: "tutorials/part-04-adapters.md", module: "M3", order: 4 },
+  { id: "part-05-ui-and-embed", kind: "tutorial", title: "Part 05 — UI, Composition & Embed", path: "tutorials/part-05-ui-and-embed.md", module: "M6", order: 5 },
+  { id: "part-06-governance-deployment", kind: "tutorial", title: "Part 06 — Governance & Deployment", path: "tutorials/part-06-governance-deployment.md", module: "M5", order: 6 },
+];
+
+const cache = new Map<string, string>();
+
+export async function fetchDocument(meta: DocMeta): Promise<string> {
+  const hit = cache.get(meta.path);
+  if (hit) return hit;
+  const res = await fetch(withBase("content/" + meta.path));
+  if (!res.ok) throw new Error(`Could not load ${meta.title} (HTTP ${res.status})`);
+  const text = await res.text();
+  cache.set(meta.path, text);
+  return text;
+}
+
+/** Rewrite figure placeholders to base-resolved images before markdown parse. */
+function preprocess(md: string): string {
+  return md
+    .replace(/\{\{(FIG|CARTOON):([^|]+)\|((?:[^}]|\}(?!\}))+)\}\}/g, (_m, _kind, src, caption) =>
+      `\n\n<img src="${withBase("art/" + String(src).trim())}" alt="${String(caption).replace(/"/g, "&quot;").trim()}" />` +
+      `\n\n<figcaption class="text-center text-xs text-[color:var(--color-inksub)] italic mb-4">${caption.trim()}</figcaption>\n\n`);
+}
+
+/** Split ::: rigor boxes so their bodies parse independently (markdown inside HTML blocks is not parsed by marked). */
+export function splitSegments(md: string): Array<{ type: "text" | "box"; kind?: string; title?: string; body: string }> {
+  const segments: Array<{ type: "text" | "box"; kind?: string; title?: string; body: string }> = [];
+  const lines = preprocess(md).split("\n");
+  let buf: string[] = [];
+  let inBox: { kind: string; title: string } | null = null;
+  let boxBuf: string[] = [];
+  const flushText = () => { if (buf.join("").trim()) segments.push({ type: "text", body: buf.join("\n") }); buf = []; };
+  const flushBox = () => {
+    if (inBox) segments.push({ type: "box", kind: inBox.kind, title: inBox.title, body: boxBuf.join("\n") });
+    inBox = null; boxBuf = [];
+  };
+  for (const line of lines) {
+    const t = line.trim();
+    if (!inBox && t.startsWith(":::")) {
+      flushText();
+      const rest = t.slice(3).trim();
+      const kind = rest.split(/\s+/)[0] || "key";
+      inBox = { kind, title: rest.slice(kind.length).trim() };
+      continue;
+    }
+    if (inBox && t === ":::") { flushBox(); continue; }
+    if (inBox) boxBuf.push(line);
+    else buf.push(line);
+  }
+  flushText();
+  flushBox();
+  return segments;
+}

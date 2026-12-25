@@ -1,0 +1,262 @@
+{
+  "course": {
+    "series": "Architecture Mastery",
+    "bookTitle": "Architecting Resilient Software",
+    "bookSubtitle": "From Principles to Production",
+    "workbookTitle": "The Architect's Workbook",
+    "trainerGuideTitle": "Trainer Guide",
+    "studentGuideTitle": "Student Guide",
+    "deckTitle": "Architecture Mastery — Course Deck",
+    "edition": "Draft Edition",
+    "repoName": "architecture-mastery",
+    "author": "Sean Wong",
+    "authorBio": "Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified Technical Trainer based in Singapore. He works at the intersection of agentic AI engineering and cybersecurity operations, designing secure, AI-augmented systems for high-stakes environments. Through training in Singapore and regulated industries, he helps engineers and technical leaders move from experimental AI pilots to resilient production systems.",
+    "audience": "Working adults and professional developers — especially engineers in Singapore's fintech, govtech and regulated industries — who own services or features and must make architecture decisions they can defend to reviewers, auditors and teammates.",
+    "formats": [
+      "6-week instructor-led cohort: two 3-hour evening sessions per week (36 contact hours)",
+      "2-day intensive workshop: 8 hours per day with labs condensed to the graded core",
+      "Self-paced: follow the tutorials and the companion workbook, then attempt the capstone"
+    ],
+    "licenseCode": "MIT",
+    "licenseDocs": "CC BY-SA 4.0",
+    "stack": "TypeScript 5.x on Node.js 22 LTS; Vite for builds; React 19 portal with React Router DOM v7, Tailwind CSS, shadcn/ui-style components and React Three Fiber",
+    "fourQuestions": [
+      "What is it? — a plain-language definition with the jargon unpacked on first use.",
+      "Why does it matter? — the quality attributes and failures it protects against, with the cost of skipping it.",
+      "When do I use it — and when do I deliberately not? — the trigger conditions and the contraindications.",
+      "How does it work in practice? — a worked example you can reproduce, with verification steps."
+    ]
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Architectural Foundations and the Discipline of Principles",
+      "weeks": "Week 1",
+      "prereqs": [],
+      "outcomes": [
+        "Explain what software architecture is (and is not) using the Four-Question Framework.",
+        "Apply SOLID, KISS, YAGNI and DRY with judgement, recognising the tensions between them.",
+        "Measure coupling and cohesion qualitatively and rank refactoring candidates by risk.",
+        "Justify an architecture decision in business terms a non-engineer can audit."
+      ],
+      "concepts": ["architecture vs design", "quality attributes", "SOLID", "KISS / YAGNI / DRY tensions", "coupling and cohesion", "Law of Demeter", "composition over inheritance", "command-query separation"],
+      "pitfallLab": "P1 The Helpful Helper",
+      "assessment": "Concept quiz (10 items) + coupling audit worksheet"
+    },
+    {
+      "id": "M2",
+      "title": "Frontend Architecture: Composition, State and Boundaries",
+      "weeks": "Week 2",
+      "prereqs": ["M1"],
+      "outcomes": [
+        "Choose the right state-ownership tier (local, lifted, shared server cache, URL) for a given feature.",
+        "Compose features as vertical slices with explicit public APIs instead of layer folders.",
+        "Adapt Router/Interactor/Builder separation to a web codebase for logic-heavy screens.",
+        "Express and lint module boundaries with element types and dependency policies."
+      ],
+      "concepts": ["component composition", "state ownership ladder", "prop drilling vs lifting", "vertical slices", "Router / Interactor / Builder separation", "dependency rules", "boundaries element types"],
+      "pitfallLab": "P2 The Boundary Breach",
+      "assessment": "State-ownership exercise + boundaries config lab"
+    },
+    {
+      "id": "M3",
+      "title": "Backend Architecture: Hexagonal and Domain-Driven",
+      "weeks": "Week 3",
+      "prereqs": ["M1"],
+      "outcomes": [
+        "Structure a service as domain, application and infrastructure rings around explicit ports.",
+        "Model entities, value objects, aggregates and domain events with enforced invariants.",
+        "Write use cases that depend only on ports, and test them with fakes instead of mocks.",
+        "Keep HTTP details out of the domain using mappers and error translation."
+      ],
+      "concepts": ["ports and adapters", "domain / application / infrastructure rings", "entity vs value object", "aggregates and invariants", "repository ports", "domain events", "CQRS-lite (commands and queries)", "error strategy"],
+      "pitfallLab": "P3 The Leaky Adapter",
+      "assessment": "Port-extraction refactor + aggregate boundary worksheet"
+    },
+    {
+      "id": "M4",
+      "title": "System Design Essentials: Scaling, Caching and Async",
+      "weeks": "Week 4",
+      "prereqs": ["M3"],
+      "outcomes": [
+        "Estimate capacity needs from traffic assumptions and state the assumptions explicitly.",
+        "Pick load-balancing, caching and queueing patterns that match a stated SLO.",
+        "Reason about consistency trade-offs (strong vs eventual) without buzzwords.",
+        "Design a graceful-degradation path: what the service returns when a dependency fails."
+      ],
+      "concepts": ["horizontal vs vertical scaling", "load balancing layers", "cache patterns (read-through, write-through, aside)", "cache stampede and TTL design", "queues and backpressure", "consistency models", "idempotency", "back-of-envelope estimation"],
+      "pitfallLab": "P4 The Premature Cache",
+      "assessment": "Capacity estimation worksheet + cache design worksheet"
+    },
+    {
+      "id": "M5",
+      "title": "Governance: Keeping the Architecture True",
+      "weeks": "Week 5",
+      "prereqs": ["M2", "M3"],
+      "outcomes": [
+        "Write an ADR that a new joiner can act on without a meeting.",
+        "Turn architecture rules into executable fitness functions (lint rules, dependency tests).",
+        "Instrument drift with dependency metrics and review gates that scale to team size.",
+        "Plan a strangler-style migration from a layered monolith to a modular core."
+      ],
+      "concepts": ["architecture decision records", "fitness functions", "boundaries enforcement in CI", "architecture drift metrics", "strangler fig migration", "review gates and ownership"],
+      "pitfallLab": "P5 The Drifting Architecture",
+      "assessment": "ADR writing lab + fitness function lab"
+    },
+    {
+      "id": "M6",
+      "title": "Capstone: The TaskFlow Reference Application",
+      "weeks": "Week 6",
+      "prereqs": ["M1", "M2", "M3", "M4", "M5"],
+      "outcomes": [
+        "Build a hexagonal TypeScript application from empty folder to tested bundle.",
+        "Swap persistence adapters (in-memory, localStorage, API) without touching the domain.",
+        "Embed the built application into the Architecture Mastery portal and run it in client-side sandbox mode.",
+        "Defend design decisions in a review using ADRs and the Four-Question Framework."
+      ],
+      "concepts": ["project scaffolding", "domain model implementation", "use cases and ports in code", "adapters and the sandbox adapter", "UI shell over ports", "embedding and deployment"],
+      "pitfallLab": "Capstone review gate (all five traps revisited)",
+      "assessment": "Capstone rubric (10 criteria) + defence session"
+    }
+  ],
+  "pitfallLabs": [
+    {
+      "id": "P1",
+      "name": "The Helpful Helper",
+      "module": "M1",
+      "trap": "A single utils module that every feature imports 'just this once' until it becomes the most-coupled file in the codebase and nobody dares to change it.",
+      "demo": "Live coupling audit of a growing utils.ts (dependency graph shown as import counts); renaming one exported function breaks 14 files.",
+      "correction": "Compute fan-in/fan-out, apply the Stability principle (depend towards stability), split helpers by the feature that owns them, and re-audit until the core has low fan-out.",
+      "selfCheck": "Which of two given modules should you refactor first: one with fan-in 12, fan-out 0, or fan-in 1, fan-out 9 — and why?"
+    },
+    {
+      "id": "P2",
+      "name": "The Boundary Breach",
+      "module": "M2",
+      "trap": "A feature component imports a sibling feature's internal hook 'to save time'; weeks later the two features cannot ship independently.",
+      "demo": "Interactive boundaries config: add element types, mark the breach, watch lint turn red; fix by promoting the shared logic to a public API module.",
+      "correction": "Define element types and dependency policy; move shared code to an explicit shared layer; re-run the rule to green.",
+      "selfCheck": "Your checkout component imports an internal hook from analytics/. Name two allowed remediations and one anti-remediation."
+    },
+    {
+      "id": "P3",
+      "name": "The Leaky Adapter",
+      "module": "M3",
+      "trap": "A domain entity carries HTTP status codes and JSON field names, so a change in the REST contract breaks pure business logic and its tests.",
+      "demo": "Side-by-side diff: Task entity that imports fetch/HTTP details vs a clean entity plus a mapper; the leaky version needs a server to test, the clean one runs in ms.",
+      "correction": "Extract ports (TaskRepository, Clock), move transport concerns to infrastructure mappers, translate errors at the boundary, and run the same tests with an in-memory fake.",
+      "selfCheck": "Point at three lines in the leaky listing that must move — and name the ring each line belongs to."
+    },
+    {
+      "id": "P4",
+      "name": "The Premature Cache",
+      "module": "M4",
+      "trap": "A team caches an expensive query 'to be safe' without a hit-rate budget; the cache serves stale approvals and a restart causes a stampede that takes down the database.",
+      "demo": "Simulation with adjustable TTL and jittered expiry: watch hit rate, stale-served count and stampede amplitude change as parameters move.",
+      "correction": "Derive TTL from freshness requirements, add request coalescing and jitter, set an explicit staleness budget per endpoint, and make cache-down = origin-safe.",
+      "selfCheck": "An endpoint allows 60s staleness and costs 80 ms at origin. Propose a TTL, coalescing window and fallback behaviour."
+    },
+    {
+      "id": "P5",
+      "name": "The Drifting Architecture",
+      "module": "M5",
+      "trap": "The team writes a beautiful ADR banning cross-feature imports, and three months later half the codebase violates it because nothing executes the rule.",
+      "demo": "Git-history replay of a codebase where an unenforced rule decays in 11 weeks; then the same history with a boundaries rule in CI catching the first violation.",
+      "correction": "Pair every ADR with a fitness function; add a drift metric to the team dashboard; schedule a quarterly architecture review with evidence.",
+      "selfCheck": "Write the fitness function (rule + threshold + failure action) for the ADR 'features may only import shared via the public API module'."
+    }
+  ],
+  "taskflow": {
+    "name": "TaskFlow",
+    "tagline": "A deliberately small task manager built to demonstrate hexagonal architecture end-to-end.",
+    "layers": ["domain", "application", "infrastructure", "ui"],
+    "ports": ["TaskRepository", "Clock", "IdGenerator", "EventPublisher"],
+    "useCases": ["CreateTask", "ListTasks", "StartTask", "CompleteTask", "ReopenTask", "DeleteTask"],
+    "domainEvents": ["TaskCreated", "TaskStarted", "TaskCompleted", "TaskReopened"],
+    "valueObjects": ["TaskId", "TaskTitle", "Priority"],
+    "statusModel": "todo → doing → done; done → todo only via ReopenTask; every transition validated in the domain, not the UI.",
+    "storageModes": ["memory (default, ephemeral)", "local (browser localStorage, sandbox mode)", "api (Fetch adapter against a JSON contract)"],
+    "configContract": "window.__TASKFLOW_CONFIG__ = { storage: 'memory' | 'local' | 'api', apiBase?: string, sandboxBanner?: boolean }",
+    "iframeProtocol": ["taskflow:ready (app → portal)", "taskflow:state (app → portal, counts)", "taskflow:reset (portal → app, clears storage)", "taskflow:task-done (app → portal, mastery signal)"],
+    "apiContract": "GET /tasks, POST /tasks {title, priority, dueAt?}, POST /tasks/:id/start, POST /tasks/:id/complete, POST /tasks/:id/reopen, DELETE /tasks/:id — all responses {data} or {error: {code, message}}"
+  },
+  "stacktown": {
+    "name": "StackTown",
+    "tagline": "A 3D city-builder that turns capacity planning into play: place infrastructure to meet an SLO under a traffic scenario.",
+    "components": ["Client Zone", "CDN", "Gateway", "Service Node", "Cache", "Queue", "Database", "Read Replica"],
+    "scenarios": ["Launch Day (spiky reads)", "Report Rush (heavy queries)", "Region Outage (failover)"],
+    "budget": "Each component costs budget points; overspending the budget is a fail, meeting the SLO within budget is a pass.",
+    "scoring": "Illustrative deterministic formulas over placed topology: p95 latency from hop counts and service rates; availability from redundancy; queue buildup from throughput mismatch. Sample data — no real-agency figures."
+  },
+  "glossary": [
+    {"term": "Aggregate", "def": "A cluster of domain objects treated as a single unit for data changes, with one entry point (the aggregate root) that enforces all invariants."},
+    {"term": "ADR (Architecture Decision Record)", "def": "A short, numbered document capturing one architecture decision: context, decision, status, and consequences."},
+    {"term": "Backpressure", "def": "A queueing strategy where a overloaded component signals upstream producers to slow down instead of silently dropping work."},
+    {"term": "Boundary (module)", "def": "An explicit contract separating two parts of a codebase; crossing it is allowed only through a declared public API."},
+    {"term": "Bounded Context", "def": "A DDD unit where a model and its language are consistent; the same word may mean different things in different contexts."},
+    {"term": "Cohesion", "def": "How strongly the parts of one module belong together; high cohesion means one clear reason to change."},
+    {"term": "Command–Query Separation (CQS)", "def": "Principle that a method either performs an action or returns data, never both in one operation."},
+    {"term": "Coupling", "def": "The degree to which one module depends on another's internals; lower coupling means changes stay local."},
+    {"term": "Domain Event", "def": "A fact that happened in the business domain (e.g., TaskCompleted), published for other parts of the system to react to."},
+    {"term": "Entity", "def": "A domain object identified by identity (an id) that persists across state changes, unlike a value object."},
+    {"term": "Eventual Consistency", "def": "A consistency model where replicas converge over time without a guarantee that every read sees the latest write immediately."},
+    {"term": "Fan-in / Fan-out", "def": "The number of modules that depend on a module (fan-in) and the number it depends on (fan-out); core code wants high fan-in, low fan-out."},
+    {"term": "Fitness Function", "def": "An executable test that asserts an architectural property (e.g., dependency direction) so drift fails the build."},
+    {"term": "Hexagonal Architecture", "def": "An architecture that places the domain at the centre, reached only through ports, with technology specifics isolated in adapters."},
+    {"term": "Idempotency", "def": "Property of an operation that produces the same result when repeated, enabling safe retries in distributed systems."},
+    {"term": "Load Balancer", "def": "A component that distributes incoming requests across a pool of servers using a strategy such as round-robin or least-connections."},
+    {"term": "P95 Latency", "def": "The response time that 95 percent of requests beat; a tail-latency metric more honest than the average."},
+    {"term": "Port", "def": "A technology-agnostic interface (e.g., TaskRepository) that the application core defines and infrastructure adapters implement."},
+    {"term": "Prop Drilling", "def": "Passing props through many component layers that do not use them, a smell that the state is owned at the wrong tier."},
+    {"term": "Read Replica", "def": "A database copy that serves read traffic, scaling read throughput while writes go to the primary."},
+    {"term": "Repository", "def": "A port that persists and rehydrates aggregates, hiding storage technology behind a collection-like interface."},
+    {"term": "RIB (Router, Interactor, Builder)", "def": "Uber's component architecture separating routing, business logic and construction so logic trees can be deep while view trees stay shallow."},
+    {"term": "Rigor Toggle", "def": "A reading mode (Applied / Analytical / Deep-Dive) that filters the same authored content to different depths."},
+    {"term": "Sandbox Mode", "def": "Running an application against in-browser substitutes (localStorage, in-memory fakes) instead of a real backend."},
+    {"term": "SOLID", "def": "Five design principles — Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion — that keep change local."},
+    {"term": "Strangler Fig Migration", "def": "An incremental migration that grows a new system around the old one until the old core can be switched off."},
+    {"term": "Tail Latency", "def": "The slowest requests (p95, p99); systems are judged by the tail because users experience it."},
+    {"term": "Use Case", "def": "An application-layer operation orchestrating domain objects through ports to deliver one user intent (e.g., CreateTask)."},
+    {"term": "Value Object", "def": "An immutable domain object defined by its attributes and validated at construction, with no identity of its own."},
+    {"term": "Vertical Slice", "def": "A feature organised end-to-end (UI, logic, data access) rather than by technical layer, optimising for feature teams."},
+    {"term": "YAGNI", "def": "You Aren't Gonna Need It — build for the requirement you actually have, not the one you imagine."},
+    {"term": "Cache Stampede", "def": "A failure where many concurrent requests miss an expired cache key simultaneously and overwhelm the origin."}
+  ],
+  "schedule": [
+    {"session": 1, "module": "M1", "focus": "What architecture is; quality attributes; the cost of drift", "labs": ["Coupling audit warm-up"]},
+    {"session": 2, "module": "M1", "focus": "SOLID with judgement; KISS/YAGNI/DRY tensions; Law of Demeter", "labs": ["Lab 1.1 SOLID refactor kata"]},
+    {"session": 3, "module": "M2", "focus": "Composition; state ownership ladder; prop drilling", "labs": ["State-ownership exercise"]},
+    {"session": 4, "module": "M2", "focus": "Vertical slices; Router/Interactor/Builder adaptation; boundaries rules", "labs": ["Lab 2.1 boundaries config"]},
+    {"session": 5, "module": "M3", "focus": "Hexagonal rings; ports and adapters; value objects", "labs": ["Aggregate boundary worksheet"]},
+    {"session": 6, "module": "M3", "focus": "Use cases, events, error strategy; testing with fakes", "labs": ["Lab 3.1 port extraction"]},
+    {"session": 7, "module": "M4", "focus": "Capacity estimation; load balancing; scaling units", "labs": ["Capacity estimation worksheet"]},
+    {"session": 8, "module": "M4", "focus": "Caching patterns, TTL and stampedes; queues and consistency", "labs": ["Lab 4.1 cache design"]},
+    {"session": 9, "module": "M5", "focus": "ADRs; fitness functions; drift metrics", "labs": ["Lab 5.1 ADR writing"]},
+    {"session": 10, "module": "M5", "focus": "Strangler migrations; review gates; governance in CI", "labs": ["Lab 5.2 fitness function"]},
+    {"session": 11, "module": "M6", "focus": "Capstone build sprint: domain + application layers", "labs": ["Capstone checkpoint A"]},
+    {"session": 12, "module": "M6", "focus": "Capstone build sprint: adapters, UI, embed, defence", "labs": ["Capstone defence (rubric)"]}
+  ],
+  "rigorModes": [
+    {"id": "applied", "label": "Applied / Simulation", "desc": "Learn by doing: interactive labs, cartoons, minimal theory. Default for first read."},
+    {"id": "analytical", "label": "Analytical / Standard", "desc": "Full prose with trade-off analysis and worked examples. Default for the printed book."},
+    {"id": "deep", "label": "Deep-Dive / Formal", "desc": "Formal definitions, edge cases, derivation-style boxes for reviewers and leads."}
+  ],
+  "sourceMaterials": [
+    {"zip": "programming-principles-main.zip", "role": "Principle catalogue grounding Module 1 (SOLID, KISS, YAGNI, DRY, connascence, CQS, Law of Demeter).", "url": "https://github.com/webpro/programming-principles"},
+    {"zip": "system-design-react-code-examples-main.zip", "role": "Frontend system-design concerns grounding Module 2 (SPA vs SSR, state tiers, rendering behaviour).", "url": "https://github.com/paoloripamonti/system-design-react-code-examples"},
+    {"zip": "RIBs-main.zip", "role": "Uber's Router/Interactor/Builder architecture; source of the logic-tree vs view-tree separation taught in Module 2.", "url": "https://github.com/uber/RIBs"},
+    {"zip": "eslint-plugin-boundaries-master.zip", "role": "Element types and dependency policies powering the governance labs in Modules 2 and 5.", "url": "https://github.com/javierbrea/eslint-plugin-boundaries"},
+    {"zip": "backend-cheats-master.zip", "role": "Cheat-sheet visual grounding for Module 4 (databases, networking, security, testing).", "url": "https://github.com/cheatsnake/backend-cheats"},
+    {"zip": "domain-driven-hexagon-master.zip", "role": "Reference structure for Module 3 and the TaskFlow app (modules with domain/commands/queries, ports, DDD base classes).", "url": "https://github.com/Sairyss/domain-driven-hexagon"},
+    {"zip": "Software Architecture Books.zip", "role": "External reading list (C4 model, architecture patterns, architect elevator). Referenced by title in Appendix B only — not redistributed.", "url": "n/a (uploaded archive)"},
+    {"zip": "Sample Web Site.zip", "role": "Structural/aesthetic reference: a Singapore computing-course portal with level tracks and syllabus anchors. Mirrored conceptually; no mirror artifacts shipped.", "url": "n/a (uploaded archive)"}
+  ],
+  "cartoons": [
+    {"file": "cartoons/m1-principles.png", "caption": "M1 — The team discovers that 'temporary' glue code is the only thing holding the launch together."},
+    {"file": "cartoons/m2-frontend.png", "caption": "M2 — A prop drills through nine components to reach one badge."},
+    {"file": "cartoons/m3-hexagon.png", "caption": "M3 — The domain core, safely fenced off from the REST of the world."},
+    {"file": "cartoons/m4-system.png", "caption": "M4 — The cache that everyone loved until the stampede arrived."},
+    {"file": "cartoons/m5-governance.png", "caption": "M5 — The ADR said no; the codebase had other plans. Enter the fitness function."},
+    {"file": "cartoons/m6-capstone.png", "caption": "M6 — Review day: the capstone defends itself with tests and an ADR."}
+  ]
+}

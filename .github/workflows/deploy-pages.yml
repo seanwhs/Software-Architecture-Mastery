@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Project-pages base: /<repo-name>/ — the portal and all asset URLs
+      # honour it (master prompt §5).
+      VITE_BASE: /${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            website/package-lock.json
+
+      # 1) Reference application: quality gates, then build into the portal's
+      #    public tree (app/vite.config.ts → ../website/public/app).
+      - name: Build TaskFlow reference app
+        working-directory: app
+        run: |
+          npm ci
+          npm run check
+
+      # 2) Portal: install, sync course content, build with the sub-path base,
+      #    copy dist/index.html → dist/404.html (SPA fallback).
+      - name: Build portal
+        working-directory: website
+        run: |
+          npm ci
+          npm run sync
+          npm run build
+
+      # 3) Governance battery — every pass condition must hold to ship.
+      - name: Run checks battery
+        run: node checks/run-all-checks.mjs --built
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

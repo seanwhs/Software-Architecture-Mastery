@@ -1,0 +1,47 @@
+import { Routes, Route, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { SiteHeader, SiteFooter } from "./routes/chrome";
+import Home from "./routes/Home";
+import Reader from "./routes/Reader";
+import Tutorials from "./routes/Tutorials";
+import Training from "./routes/Training";
+import Lab from "./routes/Lab";
+import Game from "./routes/Game";
+import Library from "./routes/Library";
+import Tracker from "./routes/Tracker";
+import About from "./routes/About";
+import { markVisited } from "./lib/tracker";
+
+function RouteEffects() {
+  const location = useLocation();
+  useEffect(() => {
+    // mastery tracker: every route visit is a learning signal (localStorage only)
+    markVisited(window.localStorage, location.pathname);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <RouteEffects />
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/books/:docId?" element={<Reader />} />
+          <Route path="/tutorials/:partId?" element={<Tutorials />} />
+          <Route path="/training" element={<Training />} />
+          <Route path="/lab" element={<Lab />} />
+          <Route path="/game" element={<Game />} />
+          <Route path="/library" element={<Library />} />
+          <Route path="/tracker" element={<Tracker />} />
+          <Route path="/about" element={<About />} />
+          <Route path="*" element={<Reader docIdOverride={undefined} />} />
+        </Routes>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
