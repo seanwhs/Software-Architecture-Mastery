@@ -4,6 +4,9 @@ import { OrbitControls } from "@react-three/drei";
 import type { Mesh } from "three";
 import { GRID_SIZE, NODE_META, type NodeKind, type Placement } from "./engine";
 
+/** Pointer travel (px) above which a press is a camera drag, not a click. */
+const CLICK_SLOP = 5;
+
 /** One placed infrastructure block in the 3D town. */
 function NodeMesh({ placement, onRemove }: { placement: Placement; onRemove: (id: string) => void }) {
   const ref = useRef<Mesh>(null);
@@ -15,7 +18,7 @@ function NodeMesh({ placement, onRemove }: { placement: Placement; onRemove: (id
       ref={ref}
       position={[x, 0.7, z]}
       castShadow
-      onClick={(e) => { e.stopPropagation(); onRemove(placement.id); }}
+      onClick={(e) => { e.stopPropagation(); if (e.delta <= CLICK_SLOP) onRemove(placement.id); }}
     >
       <boxGeometry args={[1.6, 1.4, 1.6]} />
       <meshStandardMaterial color={meta.color} roughness={0.45} />
@@ -49,7 +52,7 @@ export function GameScene({ placements, selected, onPlace, onRemove }: GameScene
           key={`${t.col}:${t.row}`}
           position={[(t.col - (GRID_SIZE - 1) / 2) * 2.2, 0.05, (t.row - (GRID_SIZE - 1) / 2) * 2.2]}
           receiveShadow
-          onClick={(e) => { e.stopPropagation(); if (t.free && selected) onPlace(t.col, t.row); }}
+          onClick={(e) => { e.stopPropagation(); if (e.delta <= CLICK_SLOP && t.free && selected) onPlace(t.col, t.row); }}
         >
           <boxGeometry args={[2, 0.1, 2]} />
           <meshStandardMaterial color={t.free ? "#f7f3ea" : "#dfe6e2"} roughness={0.9} />
