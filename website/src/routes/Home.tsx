@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Code2, Gamepad2, GraduationCap, LineChart, Presentation, Network } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, Calculator, Code2, Gamepad2, LineChart, Printer, Presentation, Scale, ShieldAlert, Network } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Badge, Card, CardTeal, Progress, SectionTitle } from "../components/ui/card";
@@ -16,13 +16,29 @@ const MODULES = [
 ];
 
 const QUICK_LINKS = [
-  { to: "/books", icon: BookOpen, title: "Read the book", desc: "13 chapters + 3 appendices, searchable, with rigor toggles" },
+  { to: "/books", icon: BookOpen, title: "Read the book", desc: "13 chapters + 3 appendices + field notes, searchable, with rigor toggles" },
   { to: "/tutorials", icon: Code2, title: "Build TaskFlow", desc: "Parts 00–06 verified against the shipped app, plus extension Parts 07–10" },
-  { to: "/architecture", icon: Network, title: "Architecture field guide", desc: "KISS, YAGNI, SOLID, patterns, 12-Factor, CQRS, events and cloud-native design" },
+  { to: "/architecture", icon: Network, title: "Architecture field guide", desc: "36 topics from SOLID to sharding, with code in four languages" },
   { to: "/lab", icon: Presentation, title: "Run the live app", desc: "TaskFlow embedded in client-side sandbox mode" },
   { to: "/game", icon: Gamepad2, title: "Play StackTown", desc: "3D capacity-planning simulator with SLO scoring" },
+  { to: "/quiz", icon: Brain, title: "Enter the quiz arena", desc: "Timed rounds, streak bonuses, an explanation for every answer" },
+  { to: "/playground", icon: Calculator, title: "Run the numbers", desc: "Availability, queueing, cache AMAT, sharding and rate-limit calculators" },
+  { to: "/cases", icon: ShieldAlert, title: "Diagnose outages", desc: "Eight case studies — form your own analysis before the reveal" },
+  { to: "/decisions", icon: Scale, title: "Walk a decision", desc: "Data store, microservices, consistency — interactive trade-off trees" },
+  { to: "/glossary", icon: BookOpen, title: "Study the glossary", desc: "110+ terms with leitner-box flashcards" },
+  { to: "/cheatsheets", icon: Printer, title: "Grab a cheat sheet", desc: "Ten printable quick references for design reviews" },
   { to: "/tracker", icon: LineChart, title: "Track mastery", desc: "Quizzes, labs, exports — all local, nothing leaves your browser" },
-  { to: "/training", icon: GraduationCap, title: "Get the guides", desc: "Slide deck, trainer guide, student guide, workbook PDFs" },
+];
+
+const STATS = [
+  { n: "13+3", label: "book chapters + appendices" },
+  { n: "36", label: "field-guide topics" },
+  { n: "11", label: "tutorial parts" },
+  { n: "100", label: "quiz questions" },
+  { n: "106", label: "glossary terms" },
+  { n: "8", label: "case studies" },
+  { n: "11", label: "cheat sheets" },
+  { n: "5", label: "live calculators" },
 ];
 
 export default function Home() {
@@ -48,7 +64,8 @@ export default function Home() {
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-[color:var(--color-inksub)]">
               A complete course for working developers: six modules from SOLID to system design and governance,
               taught through one runnable hexagonal TypeScript application — with a workbook of graded labs,
-              a 3D simulator, and an embedded live app. Everything ships in this repository and runs offline.
+              a 3D simulator, an embedded live app, a quiz arena, outage case studies and a full architecture field guide.
+              Everything ships in this repository and runs offline.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="lg">
@@ -66,6 +83,17 @@ export default function Home() {
               className="absolute inset-0 h-full w-full object-cover"
             />
           </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label} className="rounded-2xl border border-[color:var(--color-line)] bg-[color:var(--color-surface)] p-4 text-center">
+              <div className="font-[family-name:var(--font-num)] text-2xl font-bold text-[color:var(--color-teal-deep)]">{s.n}</div>
+              <div className="mt-1 text-[11px] leading-4 text-[color:var(--color-inksub)]">{s.label}</div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -113,6 +141,13 @@ export default function Home() {
       </section>
 
       <section className="rounded-2xl border border-[color:var(--color-line)] bg-[color:var(--color-teal-soft)] p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-[family-name:var(--font-heading)] text-xl font-bold text-[color:var(--color-teal-deep)]">Press <kbd className="rounded border border-[color:var(--color-line)] bg-white px-1.5 font-[family-name:var(--font-num)] text-sm">⌘K</kbd> anywhere</h2>
+          <span className="text-xs text-[color:var(--color-inksub)]">Global search across every book, tutorial, glossary term, case study and cheat sheet — built into the portal.</span>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-[color:var(--color-line)] bg-[color:var(--color-surface)] p-6 sm:p-8">
         <h2 className="font-[family-name:var(--font-heading)] text-xl font-bold text-[color:var(--color-teal-deep)]">About the author</h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[color:var(--color-ink)]">
           Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified Technical Trainer based

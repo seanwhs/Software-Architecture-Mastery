@@ -12,6 +12,7 @@ const built = process.argv.includes("--built") ? ["--built"] : [];
 const CHECKS = [
   "check-license-audit.mjs",
   "check-artifact-audit.mjs",
+  "check-content-expansion.mjs",
   "check-bundle-budget.mjs",
   "check-offline-fallback.mjs",
   "check-tracker.mjs",

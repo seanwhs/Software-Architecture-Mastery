@@ -14,6 +14,7 @@ mk(join(pub, "content", "books"));
 mk(join(pub, "content", "workbook"));
 mk(join(pub, "content", "guides"));
 mk(join(pub, "content", "tutorials"));
+mk(join(pub, "content", "essays"));
 mk(join(pub, "art", "diagrams"));
 mk(join(pub, "art", "cartoons"));
 mk(join(pub, "data"));
@@ -21,6 +22,7 @@ mk(join(pub, "downloads"));
 mk(join(pub, "hljs"));
 
 cpSync(join(repo, "content", "book"), join(pub, "content", "books"), { recursive: true });
+cpSync(join(repo, "content", "essays"), join(pub, "content", "essays"), { recursive: true });
 cpSync(join(repo, "content", "workbook"), join(pub, "content", "workbook"), { recursive: true });
 cpSync(join(repo, "content", "student", "student.md"), join(pub, "content", "guides", "student-guide.md"));
 cpSync(join(repo, "content", "trainer", "trainer.md"), join(pub, "content", "guides", "trainer-guide.md"));

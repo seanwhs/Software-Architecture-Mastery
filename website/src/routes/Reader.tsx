@@ -3,7 +3,9 @@ import { useParams, Link } from "react-router-dom";
 import { marked } from "marked";
 import { Badge, Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
-import { DOCUMENT_MANIFEST, fetchDocument, splitSegments, type DocMeta, type DocKind } from "../lib/content";
+import { DOCUMENT_MANIFEST, fetchDocument, splitSegments, tocFromMarkdown, withHeadingIds, type DocMeta, type DocKind } from "../lib/content";
+import { loadTracker, markLab } from "../lib/tracker";
+import { CheckCircle2 } from "lucide-react";
 import { highlightHtml, ensureHighlightTheme } from "../lib/highlight";
 import { withBase } from "../lib/utils";
 import type { DocumentSegment } from "../lib/content";
@@ -16,6 +18,7 @@ const KIND_LABEL: Record<DocKind, string> = {
   workbook: "Companion workbook",
   tutorial: "Tutorial",
   guide: "Guide",
+  essay: "Field note",
 };
 
 export function RenderMarkdown({ md, rigor }: { md: string; rigor: RigorMode }) {
@@ -23,7 +26,7 @@ export function RenderMarkdown({ md, rigor }: { md: string; rigor: RigorMode }) 
   const parts = useMemo(() => {
     const out: DocumentSegment[] = segments.map((seg) => ({
       type: seg.type === "box" ? "rigor" : "html",
-      html: seg.type === "box" ? "" : highlightHtml(marked.parse(seg.body, { async: false }) as string),
+      html: seg.type === "box" ? "" : withHeadingIds(highlightHtml(marked.parse(seg.body, { async: false }) as string)),
       rigor: seg.kind as DocumentSegment["rigor"],
       title: seg.title,
     }));
@@ -89,7 +92,7 @@ export default function Reader({ docIdOverride }: { docIdOverride?: string }) {
   }, [current]);
 
   const visible = DOCUMENT_MANIFEST.filter((d) => kindFilter === "all" || d.kind === kindFilter);
-  const kinds: Array<DocKind | "all"> = ["all", "book", "workbook", "guide"];
+  const kinds: Array<DocKind | "all"> = ["all", "book", "workbook", "guide", "essay"];
   const currentIndex = current ? DOCUMENT_MANIFEST.indexOf(current) : -1;
   const prev = currentIndex > 0 ? DOCUMENT_MANIFEST[currentIndex - 1] : null;
   const next = currentIndex >= 0 && currentIndex < DOCUMENT_MANIFEST.length - 1 ? DOCUMENT_MANIFEST[currentIndex + 1] : null;
@@ -98,6 +101,25 @@ export default function Reader({ docIdOverride }: { docIdOverride?: string }) {
     if (!md || !query.trim()) return 0;
     return md.toLowerCase().split(query.toLowerCase()).length - 1;
   }, [md, query]);
+
+  // per-document table of contents (h2 headings)
+  const toc = useMemo(() => (md ? tocFromMarkdown(md) : []), [md]);
+
+  // personal completion state (labs map doubles as "marked complete")
+  const completeKey = current ? `/books/${current.id}` : null;
+  const [completed, setCompleted] = useState(false);
+  useEffect(() => {
+    setCompleted(completeKey ? loadTracker(window.localStorage).labs[completeKey]?.done === true : false);
+  }, [completeKey]);
+
+  function toggleComplete() {
+    if (!completeKey) return;
+    const state = loadTracker(window.localStorage);
+    const isDone = state.labs[completeKey]?.done === true;
+    markLab(window.localStorage, completeKey, !isDone);
+    setCompleted(!isDone);
+    window.dispatchEvent(new Event("tracker-changed"));
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[290px_1fr]">
@@ -144,6 +166,22 @@ export default function Reader({ docIdOverride }: { docIdOverride?: string }) {
             ))}
           </nav>
         </Card>
+        {toc.length >= 3 && (
+          <Card className="mt-4 p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-inksub)]">On this page</h3>
+            <nav aria-label="Table of contents" className="mt-2 space-y-0.5">
+              {toc.map((h) => (
+                <a
+                  key={h.id}
+                  href={`#${h.id}`}
+                  className="block rounded-lg px-2.5 py-1 text-[12px] leading-snug text-[color:var(--color-inksub)] hover:bg-[color:var(--color-surface2)] hover:text-[color:var(--color-teal-deep)]"
+                >
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+          </Card>
+        )}
         <Card className="mt-4 p-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-inksub)]">Rigor mode</h3>
           <div className="mt-2 flex flex-col gap-1" role="group" aria-label="Rigor mode">
@@ -173,6 +211,19 @@ export default function Reader({ docIdOverride }: { docIdOverride?: string }) {
             <Badge tone={current.kind === "workbook" ? "orange" : "teal"}>{KIND_LABEL[current.kind]}</Badge>
             {current.module && <Badge tone="muted">Module {current.module}</Badge>}
             <h1 className="font-[family-name:var(--font-heading)] text-xl font-bold text-[color:var(--color-teal-deep)] sm:text-2xl">{current.title}</h1>
+            <button
+              type="button"
+              onClick={toggleComplete}
+              aria-pressed={completed}
+              className={`ml-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                completed
+                  ? "border-[color:var(--color-teal)] bg-[color:var(--color-teal)] text-white"
+                  : "border-[color:var(--color-line)] bg-[color:var(--color-surface)] text-[color:var(--color-inksub)] hover:border-[color:var(--color-teal)]"
+              }`}
+            >
+              <CheckCircle2 size={13} aria-hidden="true" />
+              {completed ? "Completed" : "Mark as completed"}
+            </button>
           </div>
         )}
         {error && <Card className="border-l-4 border-l-[color:var(--color-orange)]">{error}</Card>}

@@ -25,10 +25,13 @@ function contentIds(sub) {
 const routes = [
   // one-page routes
   "books", "tutorials", "architecture", "training", "lab", "game", "library", "tracker", "about",
+  // expansion routes
+  "playground", "quiz", "glossary", "cases", "cheatsheets", "decisions",
   // /books/:docId — chapters, appendices, workbook modules, guides (all Reader documents)
   ...contentIds("books").map((id) => `books/${id}`),
   ...contentIds("workbook").map((id) => `books/${id}`),
   ...contentIds("guides").map((id) => `books/${id}`),
+  ...contentIds("essays").map((id) => `books/${id}`),
   // /tutorials/:partId
   ...contentIds("tutorials").map((id) => `tutorials/${id}`),
 ];

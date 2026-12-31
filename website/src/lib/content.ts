@@ -1,7 +1,7 @@
 /** Content loading + document model for the online reader (master prompt §4.8). */
 import { withBase } from "./utils";
 
-export type DocKind = "book" | "workbook" | "tutorial" | "guide";
+export type DocKind = "book" | "workbook" | "tutorial" | "guide" | "essay";
 
 export interface DocMeta {
   id: string;          // e.g. "ch01" | "part-00-introduction" | "wb-m3" | "student-guide"
@@ -48,6 +48,10 @@ export const DOCUMENT_MANIFEST: DocMeta[] = [
   { id: "wb-m9", kind: "workbook", title: "Module 9 Labs (Extension) — Ops & Resilience", path: "workbook/wb-m9.md", module: "M5", order: 29 },
   { id: "student-guide", kind: "guide", title: "Student Guide", path: "guides/student-guide.md", order: 30 },
   { id: "trainer-guide", kind: "guide", title: "Trainer Guide (facilitator copy)", path: "guides/trainer-guide.md", order: 31 },
+  { id: "fn01-reading-a-codebase", kind: "essay", title: "Field Note 01 — Reading a Codebase Like an Architect", path: "essays/fn01-reading-a-codebase.md", order: 40 },
+  { id: "fn02-latency-is-a-feature", kind: "essay", title: "Field Note 02 — Latency Is a Feature", path: "essays/fn02-latency-is-a-feature.md", order: 41 },
+  { id: "fn03-postmortems-without-blame", kind: "essay", title: "Field Note 03 — Postmortems Without Blame", path: "essays/fn03-postmortems-without-blame.md", order: 42 },
+  { id: "fn04-security-review-you-can-do", kind: "essay", title: "Field Note 04 — The Security Review You Can Actually Do", path: "essays/fn04-security-review-you-can-do.md", order: 43 },
 ];
 
 export const TUTORIAL_PARTS: DocMeta[] = [
@@ -84,8 +88,41 @@ function preprocess(md: string): string {
       `\n\n<figcaption class="text-center text-xs text-[color:var(--color-inksub)] italic mb-4">${caption.trim()}</figcaption>\n\n`);
 }
 
-/** Split ::: rigor boxes so their bodies parse independently (markdown inside HTML blocks is not parsed by marked). */
-export function splitSegments(md: string): Array<{ type: "text" | "box"; kind?: string; title?: string; body: string }> {
+/** Stable slug for heading anchors (used by the reader's table of contents). */
+export function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64) || "h";
+}
+
+/** Add id attributes to rendered h2/h3 headings so a TOC can link to them. */
+export function withHeadingIds(html: string): string {
+  const seen = new Map<string, number>();
+  return html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_m, level: string, inner: string) => {
+    const text = inner.replace(/<[^>]+>/g, "").trim();
+    const base = slugify(text);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    const id = n > 1 ? `${base}-${n}` : base;
+    return `<h${level} id="h-${id}">${inner}</h${level}>`;
+  });
+}
+
+export interface TocEntry { id: string; text: string }
+
+/** Extract h2 entries for the reader's table of contents (ids must match withHeadingIds). */
+export function tocFromMarkdown(md: string): TocEntry[] {
+  const out: TocEntry[] = [];
+  const seen = new Map<string, number>();
+  for (const m of md.matchAll(/^##\s+(.+)$/gm)) {
+    const text = (m[1] ?? "").replace(/[#*`]/g, "").trim();
+    const base = slugify(text);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    out.push({ id: `h-${n > 1 ? `${base}-${n}` : base}`, text });
+  }
+  return out;
+}
+
+/** Split ::: rigor boxes so their bodies parse independently (markdown inside HTML blocks is not parsed by marked). */export function splitSegments(md: string): Array<{ type: "text" | "box"; kind?: string; title?: string; body: string }> {
   const segments: Array<{ type: "text" | "box"; kind?: string; title?: string; body: string }> = [];
   const lines = preprocess(md).split("\n");
   let buf: string[] = [];

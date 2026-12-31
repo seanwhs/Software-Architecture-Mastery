@@ -11,6 +11,12 @@ import Library from "./routes/Library";
 import Tracker from "./routes/Tracker";
 import About from "./routes/About";
 import Architecture from "./routes/Architecture";
+import Playground from "./routes/Playground";
+import Quiz from "./routes/Quiz";
+import Glossary from "./routes/Glossary";
+import Cases from "./routes/Cases";
+import CheatSheets from "./routes/CheatSheets";
+import Decisions from "./routes/Decisions";
 import { markVisited } from "./lib/tracker";
 
 function RouteEffects() {
@@ -37,6 +43,12 @@ export default function App() {
           <Route path="/training" element={<Training />} />
           <Route path="/lab" element={<Lab />} />
           <Route path="/game" element={<Game />} />
+          <Route path="/playground" element={<Playground />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/glossary" element={<Glossary />} />
+          <Route path="/cases" element={<Cases />} />
+          <Route path="/cheatsheets" element={<CheatSheets />} />
+          <Route path="/decisions" element={<Decisions />} />
           <Route path="/library" element={<Library />} />
           <Route path="/tracker" element={<Tracker />} />
           <Route path="/about" element={<About />} />

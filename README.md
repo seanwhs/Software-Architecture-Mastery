@@ -14,9 +14,9 @@
 | `tutorials/` | Parts 00–06 (TaskFlow spine): scaffold → domain ring → application ring → adapters & mock server → UI & portal embed → governance & deployment, plus the Field-Guide **extension Parts 07–10** (design principles & Strategy, event contracts & idempotency, CQRS & service boundaries, Twelve-Factor & resilience) with examples in Python, JavaScript, C++ and Java. Every step follows **Target → Concept → Implementation → Verification** |
 | `training/` | **Slide deck** (42 slides, speaker notes on every slide) `.pptx` + `.pdf`, plus **Trainer Guide** (Parts 1–8 incl. the extension facilitation block) and **Student Guide** (Parts 1–7 incl. the extension sequence) (`.docx` + `.pdf`), and the clearly labelled guide/tutorial track update documents |
 | `app/` | **TaskFlow** — the reference application: a hexagonal TypeScript task manager with a pure domain ring, six use cases over four ports, three swappable persistence adapters, an in-page mock server, 48 tests, and a boundaries lint config that enforces the architecture |
-| `website/` | The **portal**: online reader (books + workbook + guides + tutorials, search, rigor toggles, syntax highlighting), the embedded live app with reset/sandbox controls, the StackTown 3D simulator, a dynamic content library (IndexedDB), and the mastery tracker (localStorage) with JSON/CSV problem-bank export and printable worksheets |
-| `checks/` | Eight runnable verification scripts with explicit pass conditions (license audit, artifact audit, bundle budget, offline fallback, tracker round-trip, ARIA heuristics, embedded-app smoke, simulation fixtures) |
-| `content/` | The single source of truth for all course text (consumed by the document pipeline and the portal's reader) |
+| `website/` | The **portal**: online reader (books + workbook + guides + tutorials + field notes, per-document table of contents, completion tracking, search, rigor toggles, syntax highlighting), the embedded live app with reset/sandbox controls, the StackTown 3D simulator, the **quiz arena** (40+ questions, timed rounds, streak scoring), the **architecture toolbox** (availability, queueing, cache AMAT, sharding and rate-limit calculators), **decision guides** (interactive trade-off trees), **eight outage case studies**, **106-term glossary with leitner flashcards**, **11 printable cheat sheets**, a dynamic content library (IndexedDB), global search (⌘K) across every document, and the mastery tracker (localStorage) with JSON/CSV problem-bank export and printable worksheets |
+| `checks/` | Nine runnable verification scripts with explicit pass conditions (license audit, artifact audit, **content-expansion density audit**, bundle budget, offline fallback, tracker round-trip, ARIA heuristics, embedded-app smoke, simulation fixtures) |
+| `content/` | The single source of truth for all course text (consumed by the document pipeline and the portal's reader), including the four-essay **Field Notes** series (`content/essays/`) |
 | `assets/` | Architecture diagrams and module cartoons produced for the course |
 
 ---
@@ -94,6 +94,23 @@ npx serve dist -s
 - **2-day intensive** — the compressed run of show is mapped in the Trainer Guide (Part 1, Format B).
 - **Self-paced** — read the book, follow the tutorials, tick labs in the portal's tracker (everything is local; export your progress any time).
 - **Field-Guide extension (Blocks A–C)** — Book Ch. 11–13 → Workbook Modules 7–9 → Tutorial Parts 07–10, aligned to the `/architecture` route; study sequence in Student Guide Part 6, facilitation plan in Trainer Guide Part 8.
+
+## The expanded portal (v1.1)
+
+The Draft Edition portal grew from 10 routes to 16, with every addition staying static, offline-capable and Pages-compatible:
+
+- **Architecture Field Guide** — grew from 10 to **36 topics** (event sourcing, sagas, transactional outbox, idempotency, messaging topologies, consistency models, sharding, caching strategies, backpressure, API gateways & BFF, observability, SLOs & error budgets, deployment strategies, chaos engineering, security & zero trust, serverless, modular monolith, strangler fig, ADRs, quality attributes, polyglot persistence, architecture testing and C4 documentation). Each topic keeps the same shape: summary, why it matters, rules of thumb, the trade-off to remember, and code in Python, JavaScript, C++ and Java. Eight animated system walkthroughs cover events, CQRS, sagas, the outbox, replication, sharding and progressive delivery.
+- **Quiz Arena (`/quiz`)** — 40+ questions across six categories plus the shipped module problem bank; timed mode, streak bonuses, per-answer explanations and a persistent local record.
+- **Architecture Toolbox (`/playground`)** — five live calculators: availability & error budgets, queueing (Little's Law), cache effectiveness (AMAT), sharding capacity, and token-bucket rate limiting.
+- **Decision Guides (`/decisions`)** — three interactive trees (which data store, do you need microservices, which consistency model) with reasoned recommendations and their costs.
+- **Case Studies (`/cases`)** — eight fictional-but-realistic outage postmortems with timelines, reveal-after-diagnosis analysis, discussion questions and links into the field guide.
+- **Glossary & flashcards (`/glossary`)** — 106 terms in seven categories with leitner-box spaced repetition, stored locally.
+- **Cheat Sheets (`/cheatsheets`)** — eleven printable quick references (SOLID, patterns, Twelve-Factor, resilience, HTTP, data stores, CAP, latency numbers, ADR templates, cloud-native delivery, security baseline) with a print-optimized layout.
+- **Field Notes** — a four-essay web series (codebase archaeology, latency as a feature, blameless postmortems, a practical security review) rendered in the reader with a new per-document table of contents and completion tracking.
+- **Global search** — ⌘K / Ctrl-K from anywhere indexes every book, workbook, tutorial, guide, essay, glossary term, topic, case study and cheat sheet entirely client-side.
+- **Governance** — `checks/check-content-expansion.mjs` joins the battery: if any catalogue shrinks below its promised density (topics, glossary, cases, sheets, quiz bank, trees, essays), the check fails before publish.
+
+All new content is MIT/CC BY-SA 4.0 like the rest of the repository, and no new runtime dependencies were added — the portal's dependency list is unchanged.
 
 ## The Four-Question Framework
 
