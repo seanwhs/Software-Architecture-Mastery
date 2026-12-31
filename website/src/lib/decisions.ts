@@ -263,4 +263,95 @@ export const DECISION_TREES: DecisionTree[] = [
       ], cautions: ["Monitor per-tenant resource share as an SLO — silent starvation is how neighbors discover your limits."] },
     ],
   },
+  {
+    id: "agent-autonomy",
+    title: "How autonomous should this agent be?",
+    kicker: "Decision guide 07 — Age of AI",
+    intro: "Authority must scale with reversibility. Walk the questions in order; the guide lands on a rung of the autonomy ladder with the controls it demands — the answer belongs in the ADR before any prompt is written.",
+    root: "a1",
+    entries: [
+      { id: "a1", kind: "question", question: "Does the agent's output ever trigger an effect outside its own answer (a write, a send, a deploy, a payment)?", hint: "If a human must copy-paste its output to make it real, that is not an effect.", options: [
+        { label: "No — it only drafts/suggests", next: "l0" },
+        { label: "Yes, it acts on systems", next: "a2" },
+      ]},
+      { id: "a2", kind: "question", question: "Are the actions it must take reversible (re-send a notification, toggle a cache) or consequential (payments, deletes, schema, public comms)?", options: [
+        { label: "Reversible and routine", next: "a3" },
+        { label: "Some are consequential/irreversible", next: "a4" },
+        { label: "Mostly consequential", next: "l2" },
+      ]},
+      { id: "a3", kind: "question", question: "Can the policy limits (rate, scope, spend) be stated as typed rules before launch?", options: [
+        { label: "Yes, cleanly", next: "l3" },
+        { label: "The limits are fuzzy — judgment calls", next: "l2" },
+      ]},
+      { id: "a4", kind: "question", question: "Can a named human reviewer realistically sit in the loop at the action's frequency?", options: [
+        { label: "Yes — volume is low enough", next: "l2" },
+        { label: "Volume is too high for per-action approval", next: "a5" },
+      ]},
+      { id: "a5", kind: "question", question: "Can the consequential class be split out and delegated to a deterministic pipeline while the agent handles the rest?", options: [
+        { label: "Yes, we can carve the risky class out", next: "l3" },
+        { label: "No — the risky class IS the task", next: "l2" },
+      ]},
+      { id: "l0", kind: "leaf", tone: "good", verdict: "L0/L1 — draft-only or read-only assist", reasons: [
+        "No tools beyond scoped read-only retrieval with citations; a human owns every effect.",
+        "Cheapest to run, cheapest to audit; the injection surface stays bounded.",
+      ], cautions: ["Label outputs as drafts; classify and retain prompt logs like any data store."] },
+      { id: "l2", kind: "leaf", tone: "caution", verdict: "L2 — bounded writes with a named approver", reasons: [
+        "Typed least-privilege tools; consequential actions queue with full proposal context.",
+        "Append-only ledger of proposals, verdicts and approvals from day one.",
+      ], cautions: ["If approval becomes a rubber stamp, you have L3's risk with none of L3's policy rigor — re-run this tree."] },
+      { id: "l3", kind: "leaf", tone: "caution", verdict: "L3 — delegated execution inside hard policy limits", reasons: [
+        "The policy engine is the real authority; exceptions escalate to humans.",
+        "Spend/step/rate budgets bound the loop; automatic rollback and drift alarms stand behind it.",
+      ], cautions: ["Audit policy limits like firewall rules; rehearse the kill switch quarterly."] },
+      { id: "l45", kind: "leaf", tone: "neutral", verdict: "L4/L5 — multi-agent or self-modifying territory", reasons: [
+        "Only when measurement demands it: orchestrator budgets (steps, spend, time), per-agent scopes and sandboxes, cross-agent trace replay, a global kill switch.",
+        "L5 (agents changing agents/tools/prompts) additionally needs review, evals, provenance and signed artifacts — supply-chain gates.",
+      ], cautions: ["Every rung up must buy its risk down with named controls, or it is negligence on a timer. Start at L4 only with L3 operating cleanly for a quarter."] },
+    ],
+  },
+  {
+    id: "model-strategy",
+    title: "Which model strategy?",
+    kicker: "Decision guide 08 — Age of AI",
+    intro: "API, self-hosted, or hybrid — and where retrieval, fine-tuning and the gateway seam fit. The strategy is priced in ops burden, data gravity and vendor drift, not in demo quality.",
+    root: "m1",
+    entries: [
+      { id: "m1", kind: "question", question: "Is the knowledge the feature needs changing weekly (policy docs, tickets, inventory) or stable (tone, format, classification)?", options: [
+        { label: "Changing — it's living knowledge", next: "rag" },
+        { label: "Stable — style/structure suffices", next: "m2" },
+      ]},
+      { id: "rag", kind: "question", question: "Can the corpus be indexed with entitlement filtering before ranking?", options: [
+        { label: "Yes — sources are structured and owners exist", next: "rag-ok" },
+        { label: "Sources are messy/adversarial (web, emails)", next: "rag-guard" },
+      ]},
+      { id: "rag-ok", kind: "leaf", tone: "good", verdict: "RAG over an entitlement-scoped, versioned index", reasons: [
+        "Freshness lives in the index, answers cite sources, and the corpus is auditable data with owners.",
+        "Fine-tuning fits tone/format — not living knowledge.",
+      ], cautions: ["Gate embedding and chunk changes on retrieval metrics; the ACL shapes the candidate set before ranking (OWASP LLM08)."] },
+      { id: "rag-guard", kind: "leaf", tone: "caution", verdict: "RAG with an adversarial-input shell", reasons: [
+        "Instruction/data separation in the context assembler; injection-filtered ingestion; quarantined sources until verified.",
+        "Treat the index as a data store: provenance, drift monitoring, re-eval on corpus change (OWASP LLM04).",
+      ], cautions: ["Assume retrieved content is attacker-controlled until proven otherwise — the SOC-copilot pattern."] },
+      { id: "m2", kind: "question", question: "Is the data so sensitive that it must never leave your perimeter (regulated, classified, contractual)?", options: [
+        { label: "Yes — hard perimeter requirement", next: "host" },
+        { label: "No — approved providers are acceptable", next: "api" },
+      ]},
+      { id: "host", kind: "leaf", tone: "caution", verdict: "Self-hosted or private-deployment model behind the same gateway seam", reasons: [
+        "Data gravity decided the architecture; the gateway still routes, meters and caches.",
+        "Budget for ops: capacity planning on accelerators, version upgrades as migrations, eval gates on every swap.",
+      ], cautions: ["Self-hosting buys control, not quality — run the same golden-set gates or the private model drifts unseen."] },
+      { id: "api", kind: "question", question: "Do you need escape velocity from one vendor (pricing, deprecation, capability races)?", options: [
+        { label: "Yes — the business must survive provider changes", next: "hybrid" },
+        { label: "One provider is fine for now", next: "api-only" },
+      ]},
+      { id: "hybrid", kind: "leaf", tone: "good", verdict: "Multi-provider behind an AI gateway (model-agnostic by construction)", reasons: [
+        "Routing by cost/capability, semantic caching, metering, failover with circuit breakers — policy once, features unchanged.",
+        "Version pinning per feature; upgrades are gated migrations, not surprises.",
+      ], cautions: ["Test failover quarterly like a restore drill; alarms on silent upstream model updates."] },
+      { id: "api-only", kind: "leaf", tone: "good", verdict: "Single provider via API, with a priced exit", reasons: [
+        "Fastest to ship; fine while volumes are small and lock-in is priced, not taboo.",
+        "Keep the internal contract narrow so the gateway seam can be added when scale demands it.",
+      ], cautions: ["Write the exit estimate in the ADR (migration cost × likelihood) and revisit when the feature's unit cost becomes material."] },
+    ],
+  },
 ];

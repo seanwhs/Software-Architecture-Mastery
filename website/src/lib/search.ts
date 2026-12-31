@@ -9,6 +9,7 @@ import { PATTERNS } from "./patterns";
 import { ANTIPATTERNS } from "./antipatterns";
 import { QUALITY_ATTRIBUTES } from "./quality";
 import { KATAS, DRILLS } from "./katas";
+import { ACCOUNTABILITY_LOOP, AI_FAILURES, AI_PRINCIPLES, AI_USE_CASES, AI_WINS, AUTONOMY_LADDER, OWASP_LLM_TOP10, WORKFLOW_PATTERNS } from "./aiage";
 
 export interface SearchHit {
   title: string;
@@ -39,6 +40,13 @@ const KIND_ANTI = "Antipattern";
 const KIND_QUALITY = "Quality attribute";
 const KIND_KATA = "Kata";
 const KIND_DRILL = "Design drill";
+const KIND_AI_PRINCIPLE = "AI principle";
+const KIND_AI_LESSON = "AI lesson";
+const KIND_AI_PATTERN = "Agent pattern";
+const KIND_AI_RISK = "AI risk";
+const KIND_AI_USECASE = "AI use case";
+const KIND_AI_LOOP = "Loop stage";
+const KIND_AI_RUNG = "Autonomy rung";
 
 let indexPromise: Promise<IndexedDoc[]> | null = null;
 
@@ -97,6 +105,35 @@ async function buildIndex(): Promise<IndexedDoc[]> {
   for (const d of DRILLS) {
     const text = `${d.title} ${d.prompt}`.toLowerCase();
     docs.push({ title: `Drill: ${d.title}`, kind: KIND_DRILL, route: `/interview`, text, raw: d.prompt });
+  }
+  // v3.0 — the Age of AI wing
+  for (const p of AI_PRINCIPLES) {
+    const text = `${p.title} ${p.body} ${p.example}`.toLowerCase();
+    docs.push({ title: `${p.title} (principle)`, kind: KIND_AI_PRINCIPLE, route: `/ai-age`, text, raw: `${p.body} Example: ${p.example}` });
+  }
+  for (const s of [...AI_FAILURES, ...AI_WINS]) {
+    const text = `${s.title} ${s.tag} ${s.lesson} ${s.fix}`.toLowerCase();
+    docs.push({ title: `${s.title} (${s.tag})`, kind: KIND_AI_LESSON, route: `/ai-age`, text, raw: s.lesson });
+  }
+  for (const w of WORKFLOW_PATTERNS) {
+    const text = `${w.name} ${w.summary} ${w.useWhen.join(" ")} ${w.cost} ${w.watchFor}`.toLowerCase();
+    docs.push({ title: `${w.name} (agent pattern)`, kind: KIND_AI_PATTERN, route: `/ai-age`, text, raw: w.summary });
+  }
+  for (const r of OWASP_LLM_TOP10) {
+    const text = `${r.id} ${r.name} ${r.risk} ${r.control}`.toLowerCase();
+    docs.push({ title: `${r.id} — ${r.name}`, kind: KIND_AI_RISK, route: `/ai-age`, text, raw: r.risk });
+  }
+  for (const u of AI_USE_CASES) {
+    const text = `${u.sector} ${u.title} ${u.body} ${u.patterns.join(" ")}`.toLowerCase();
+    docs.push({ title: `${u.sector}: ${u.title}`, kind: KIND_AI_USECASE, route: `/ai-age`, text, raw: u.body });
+  }
+  for (const s of ACCOUNTABILITY_LOOP) {
+    const text = `${s.title} ${s.sub} ${s.guard} ${s.broken}`.toLowerCase();
+    docs.push({ title: `Loop: ${s.title}`, kind: KIND_AI_LOOP, route: `/ai-age`, text, raw: s.guard });
+  }
+  for (const l of AUTONOMY_LADDER) {
+    const text = `${l.level} ${l.name} ${l.authority} ${l.example} ${l.controls.join(" ")} ${l.blastRadius}`.toLowerCase();
+    docs.push({ title: `${l.level} ${l.name} (autonomy rung)`, kind: KIND_AI_RUNG, route: `/ai-age`, text, raw: l.authority });
   }
   return docs;
 }

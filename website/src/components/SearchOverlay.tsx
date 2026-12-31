@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, X, FileText, Network, BookMarked, AlertTriangle, Rows3, GraduationCap } from "lucide-react";
+import { Search, X, FileText, Network, BookMarked, AlertTriangle, Rows3, GraduationCap, Bot, ShieldAlert, Workflow, Scale, Brain, GitBranch } from "lucide-react";
 import { searchSite, type SearchHit } from "../lib/search";
 import { cn } from "../lib/utils";
 
@@ -13,6 +13,18 @@ const KIND_ICON: Record<string, typeof FileText> = {
   "Field guide": Network,
   "Case study": AlertTriangle,
   "Cheat sheet": Rows3,
+  Pattern: Workflow,
+  Antipattern: AlertTriangle,
+  "Quality attribute": Scale,
+  Kata: Brain,
+  "Design drill": Brain,
+  "AI principle": Bot,
+  "AI lesson": AlertTriangle,
+  "Agent pattern": Workflow,
+  "AI risk": ShieldAlert,
+  "AI use case": GitBranch,
+  "Loop stage": Workflow,
+  "Autonomy rung": Bot,
 };
 
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {

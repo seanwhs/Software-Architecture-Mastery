@@ -211,7 +211,19 @@ const GLOSSARY_EXPANSION: GlossaryTerm[] = [
   { term: "Micro-frontend", def: "Independently developed/deployed UI fragments composed into one product. Route-level composition first; widget-level federation only with real organizational need.", category: "Frontend" },
 ];
 
-export const GLOSSARY: GlossaryTerm[] = [...GLOSSARY_CORE, ...GLOSSARY_EXPANSION];
+/** v3.0 — the AI-age wing's vocabulary, imported from the Age of AI module and
+ *  de-duplicated against the terms above at load time (a runtime guard against
+ *  drift between the manifesto data and the glossary). */
+import { AI_GLOSSARY_EXTRA } from "./aiage";
+
+const GLOSSARY_AI_AGE: GlossaryTerm[] = (() => {
+  const existing = new Set([...GLOSSARY_CORE, ...GLOSSARY_EXPANSION].map((t) => t.term.toLowerCase()));
+  return AI_GLOSSARY_EXTRA
+    .filter((t) => !existing.has(t.term.toLowerCase()))
+    .map((t) => ({ term: t.term, def: t.def, category: "AI-era systems" as const }));
+})();
+
+export const GLOSSARY: GlossaryTerm[] = [...GLOSSARY_CORE, ...GLOSSARY_EXPANSION, ...GLOSSARY_AI_AGE];
 
 export const GLOSSARY_CATEGORIES: GlossaryCategory[] = [
   "Principles", "Architecture", "Data", "Distributed systems", "Delivery & ops", "Security", "Frontend", "AI-era systems",

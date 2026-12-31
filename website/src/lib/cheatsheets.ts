@@ -418,4 +418,106 @@ export const CHEAT_SHEETS: CheatSheet[] = [
       ]},
     ],
   },
+  {
+    id: "agentic-guardrails",
+    title: "Agentic guardrails, fast",
+    kicker: "Age of AI",
+    blocks: [
+      { kind: "table", heading: "The accountability loop — one guard per stage", head: ["Stage", "Guard", "Skipped →"], rows: [
+        ["Model proposes", "Structured output only; no executed effects", "Every hallucination is a production incident"],
+        ["Policy verifies", "Typed schemas, allowlists, spend/step caps", "'The agent decided' becomes the audit answer"],
+        ["Human approves", "Named, authenticated approver on consequential actions", "Accountability collapses; injection reaches production"],
+        ["System executes", "Least-privilege pipeline, idempotent steps, rehearsed rollback", "Blast radius = whatever the runtime can reach"],
+        ["Ledger records", "Append-only, hash-chained, queryable", "History reconstructed after the incident — by the suspects"],
+      ]},
+      { kind: "list", heading: "Tool rules (OWASP LLM06)", items: [
+        "Typed, narrow tools; read-only by default; no dynamic grants",
+        "Irreversible actions need a confirmation gate (dry-run first)",
+        "Step budget, spend cap, rate limit on every loop — plus a kill switch",
+        "Tool definitions are versioned artifacts; unknown servers fail closed",
+      ]},
+      { kind: "list", heading: "Before the agent ships", items: [
+        "Autonomy rung (L0–L5) chosen and justified in an ADR",
+        "Worst-case answer to 'what can a compromised agent do?' has a named blocker",
+        "Evals gate model, prompt and tool changes",
+        "Trace replay works for every run — the ledger answers who/what/when",
+      ]},
+    ],
+  },
+  {
+    id: "llm-evals",
+    title: "LLM evals, fast",
+    kicker: "Age of AI",
+    blocks: [
+      { kind: "table", heading: "Test the three layers separately", head: ["Layer", "Metric", "Gate"], rows: [
+        ["Retrieval", "recall@k, MRR on question→source pairs", "Index/Embedding/chunk changes"],
+        ["Generation", "Groundedness, schema validity, task success", "Prompt/model changes"],
+        ["End-to-end", "Resolution rate, cost per task, escalation correctness", "Feature releases"],
+      ]},
+      { kind: "list", heading: "Golden set discipline", items: [
+        "Twenty real inputs (from logs, not imagination) is a start; grow by one per incident",
+        "Version like code, review like fixtures",
+        "Any model-as-judge is calibrated against human judgment before trusted",
+        "A red eval gate either changes the decision or is consciously renegotiated — never ignored",
+      ]},
+      { kind: "table", heading: "Change → gate mapping", head: ["Change", "Must pass", "Also"], rows: [
+        ["Prompt edit", "Generation evals", "Prompt versioned + diffed in review"],
+        ["Model swap", "Full suite", "Version pinning + rollback rehearsed"],
+        ["Embedding swap", "Retrieval metrics (dual index)", "Expand-migrate-contract"],
+        ["Provider silent update", "Drift alarm fires", "Pin + compare, then decide"],
+      ]},
+    ],
+  },
+  {
+    id: "injection-defence",
+    title: "Prompt-injection defence, fast",
+    kicker: "Age of AI",
+    blocks: [
+      { kind: "list", heading: "The three surfaces an attack rides", items: [
+        "Input: emails, pages, logs, documents — data that carries instructions (OWASP LLM01)",
+        "Output: model text flowing into SQL, shell, HTML — improper output handling (LLM05)",
+        "Tools: poisoned descriptions, squatted names, rug-pulled behavior (LLM03)",
+      ]},
+      { kind: "table", heading: "Defense → where it lives", head: ["Defense", "Lives in", "Blocks"], rows: [
+        ["Instruction/data separation", "Context assembler", "Hidden instructions becoming instructions"],
+        ["Entitlement-filtered retrieval", "Retrieval layer (before ranking)", "Cross-tenant leakage + poisoning reach"],
+        ["Typed tools + allowlist", "Tool registry", "Squatting, rug pulls, confused deputy"],
+        ["Policy engine", "Application ring", "Unauthorized proposals of any origin"],
+        ["Output handling per sink", "Execution boundary", "Injection into SQL/shell/HTML"],
+        ["Human gate + ledger", "Approval + audit", "Anything that slipped past — with evidence"],
+      ]},
+      { kind: "list", heading: "Honest limits", items: [
+        "No prompt wording fully fixes injection — defenses live in the substrate",
+        "Assume the system prompt will be extracted (LLM07): no secrets in prompts",
+        "Post-retrieval ACLs are too late — filter shapes the candidate set (LLM08)",
+        "Test with a red-team set in CI, not with the one attack you happened to see",
+      ]},
+    ],
+  },
+  {
+    id: "ai-gateway",
+    title: "AI gateway wiring, fast",
+    kicker: "Age of AI",
+    blocks: [
+      { kind: "table", heading: "The one seam between features and providers", head: ["Concern", "Gateway mechanism", "Without it"], rows: [
+        ["Routing", "By capability, cost, input class", "Every feature hardcodes a provider"],
+        ["Metering", "Per-feature spend + alarms", "The invoice is a mystery novel"],
+        ["Caching", "Exact + semantic (embedding similarity)", "Near-duplicate questions re-bill"],
+        ["Rate limits", "Per feature + per tenant", "One feature starves the rest"],
+        ["Failover", "Circuit breakers over providers", "A vendor outage is your outage"],
+        ["Policy", "Auth, redaction, classification, retention", "Prompts/logs become unclassified data"],
+      ]},
+      { kind: "list", heading: "Budgets that keep cost honest", items: [
+        "Output-length caps and step budgets on loops (OWASP LLM10)",
+        "Per-feature token budget enforced at the gateway — like a bundle budget, with CI teeth",
+        "Unit cost (per request/tenant/1k tokens) tracked from day one",
+        "Alarm on sudden spend deltas: a 'small' prompt change is a deployment",
+      ]},
+      { kind: "list", heading: "Model-agnostic by construction", items: [
+        "Features speak one internal contract; providers sit behind the gateway",
+        "Version pinning per feature; upgrades are gated migrations",
+        "Failover tested quarterly like a restore drill",
+      ]},
+    ],
+  },
 ];

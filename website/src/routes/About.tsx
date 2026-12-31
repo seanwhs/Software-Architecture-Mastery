@@ -23,6 +23,13 @@ export default function About() {
           secure, AI-augmented systems for high-stakes environments. Through training in Singapore and regulated industries,
           he helps engineers and technical leaders move from experimental AI pilots to resilient production systems.
         </p>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[color:var(--color-inksub)]">
+          His companion manifesto <strong>"Why Architecture in the Age of AI"</strong> ("Architecture First") — the six principles,
+          the accountability loop and the sourced case studies — was merged into this portal as the{" "}
+          <Link to="/ai-age" className="text-[color:var(--color-teal-deep)] underline">Age of AI wing</Link> in v3.0, with its vocabulary
+          folded into the <Link to="/glossary" className="text-[color:var(--color-teal-deep)] underline">glossary</Link> and its arguments
+          expanded in book chapter 9 and Field Notes 07–10.
+        </p>
       </Card>
 
       <Card>

@@ -5,6 +5,7 @@ import Home from "./routes/Home";
 import Reader from "./routes/Reader";
 import Tutorials from "./routes/Tutorials";
 import Training from "./routes/Training";
+import AiAge from "./routes/AiAge";
 import Lab from "./routes/Lab";
 import Game from "./routes/Game";
 import Library from "./routes/Library";
@@ -44,6 +45,7 @@ export default function App() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/ai-age" element={<AiAge />} />
           <Route path="/books/:docId?" element={<Reader />} />
           <Route path="/tutorials/:partId?" element={<Tutorials />} />
           <Route path="/architecture" element={<Architecture />} />

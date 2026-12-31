@@ -54,6 +54,10 @@ export const DOCUMENT_MANIFEST: DocMeta[] = [
   { id: "fn04-security-review-you-can-do", kind: "essay", title: "Field Note 04 — The Security Review You Can Actually Do", path: "essays/fn04-security-review-you-can-do.md", order: 43 },
   { id: "fn05-the-amplifier-tax", kind: "essay", title: "Field Note 05 — The Amplifier Tax: Architecting for AI-Assisted Teams", path: "essays/fn05-the-amplifier-tax.md", order: 44 },
   { id: "fn06-cost-is-architecture", kind: "essay", title: "Field Note 06 — Cost Is an Architecture Decision", path: "essays/fn06-cost-is-architecture.md", order: 45 },
+  { id: "fn07-the-model-proposes", kind: "essay", title: "Field Note 07 — The Model Proposes, the Substrate Disposes", path: "essays/fn07-the-model-proposes.md", order: 46 },
+  { id: "fn08-context-is-the-new-bottleneck", kind: "essay", title: "Field Note 08 — Context Is the New Bottleneck", path: "essays/fn08-context-is-the-new-bottleneck.md", order: 47 },
+  { id: "fn09-evals-are-the-new-test-suite", kind: "essay", title: "Field Note 09 — Evals Are the New Test Suite", path: "essays/fn09-evals-are-the-new-test-suite.md", order: 48 },
+  { id: "fn10-the-prompt-is-an-architecture-decision", kind: "essay", title: "Field Note 10 — The Prompt Is an Architecture Decision", path: "essays/fn10-the-prompt-is-an-architecture-decision.md", order: 49 },
 ];
 
 export const TUTORIAL_PARTS: DocMeta[] = [

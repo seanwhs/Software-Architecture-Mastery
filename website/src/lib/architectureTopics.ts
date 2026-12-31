@@ -1,11 +1,12 @@
-/** Architecture Field Guide — merged topic catalogue (core + extended + v2.0 mastery set). */
+/** Architecture Field Guide — merged topic catalogue (core + extended + v2.0 mastery set + v3.0 AI-age set). */
 import { CORE_TOPICS, type Topic, type Lang } from "./topics-core";
 import { EXTENDED_TOPICS } from "./topics-extended";
 import { MASTERY_TOPICS } from "./topics-mastery";
+import { AI_AGE_TOPICS } from "./topics-ai";
 
 export type { Topic, Lang };
 
-export const TOPICS: Topic[] = [...CORE_TOPICS, ...EXTENDED_TOPICS, ...MASTERY_TOPICS];
+export const TOPICS: Topic[] = [...CORE_TOPICS, ...EXTENDED_TOPICS, ...MASTERY_TOPICS, ...AI_AGE_TOPICS];
 
 export const LANGS: Lang[] = ["Python", "JavaScript", "C++", "Java"];
 
@@ -29,4 +30,12 @@ export const TOPIC_FLOWS: Record<string, string[]> = {
   "rag-architecture": ["Question", "Hybrid retrieval", "Re-rank top-k", "Grounded answer + citation"],
   "llm-gateway": ["Feature request", "AI gateway policy", "Route / cache / meter", "Model provider"],
   "cell-based": ["Edge router", "Cell directory", "Cell N (full stack)", "Failover cell"],
+  "agent-governance": ["Model proposes", "Policy verifies", "Human approves", "Pipeline executes", "Ledger records"],
+  "prompt-injection-defence": ["Adversarial input", "Instruction/data split", "Scoped tools + policy", "Grounded, audited answer"],
+  "context-engineering": ["Assemble sources", "Budget check", "Compact + clear", "Focused context"],
+  "spec-driven-development": ["Constitution", "Spec + verification", "Plan + tasks", "Generate + gate"],
+  "mcp-tool-protocols": ["Agent request", "Allowlisted registry", "Typed tool call", "Scoped result + ledger"],
+  "semantic-caching": ["Question", "Embed + lookup", "Freshness check", "Hit or grounded answer"],
+  "llm-supply-chain": ["AI artifact arrives", "SBOM + provenance", "Pin + quarantine", "Verified into registry"],
+  "ai-cost-architecture": ["Request", "Budget check", "Route + cache", "Meter + alarm"],
 };

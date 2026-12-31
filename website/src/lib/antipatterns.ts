@@ -1,6 +1,6 @@
 /** Antipatterns catalog — named failure modes with symptoms, root causes, remedies and the rare legitimate escape hatch. */
 
-export type AntiCategory = "Architecture" | "Data" | "Team & process" | "Distributed systems" | "Frontend" | "Governance";
+export type AntiCategory = "Architecture" | "Data" | "Team & process" | "Distributed systems" | "Frontend" | "Governance" | "AI-era";
 
 export interface Antipattern {
   id: string;
@@ -13,7 +13,7 @@ export interface Antipattern {
   escape: string;       // when a qualified version is actually fine
 }
 
-export const ANTI_CATEGORIES: AntiCategory[] = ["Architecture", "Data", "Distributed systems", "Team & process", "Frontend", "Governance"];
+export const ANTI_CATEGORIES: AntiCategory[] = ["Architecture", "Data", "Distributed systems", "Team & process", "Frontend", "Governance", "AI-era"];
 
 export const ANTIPATTERNS: Antipattern[] = [
   { id:"big-ball-of-mud", name:"Big Ball of Mud", aka:"spaghetti architecture", category:"Architecture",
@@ -136,4 +136,45 @@ export const ANTIPATTERNS: Antipattern[] = [
     cause:"Writing code exposes ignorance; writing scope feels productive — and 'comprehensive' reads as rigorous.",
     remedy:"Slice the first release to one user outcome end-to-end (walking skeleton); document the deferred map honestly; grow the architecture on evidence.",
     escape:"Platform/foundation work legitimately needs wider scope than a feature — keep the deliverable thin and shippable anyway." },
+  // ---- AI-era antipatterns (v3.0, 8) ----
+  { id:"vibe-architecting", name:"Vibe Architecting", aka:"prompt-driven design", category:"AI-era",
+    symptom:"The system's structure (stores, retries, tool routers) was chosen by prompt wording; nobody can say which architecture decision the prompt encoded; prompts are unversioned strings edited in place.",
+    cause:"Generation is so cheap that writing a spec feels slower than shipping — until the fourth feature inherits the third feature's unreviewed database.",
+    remedy:"Promote structural prompts to versioned artifacts reviewed against a written spec (spec-driven workflow); require the verification clause; record the decision in an ADR like any other.",
+    escape:"Throwaway prototypes holding no real data may stay un-specced — as long as 'throwaway' is honest and enforced by a rewrite date." },
+  { id:"prompt-as-permission", name:"Prompt as Permission System", aka:"please-don't governance", category:"AI-era",
+    symptom:"Guardrails live in prompt text: 'never delete data', 'respect the code freeze', 'don't exceed $100'. The agent obeys until it doesn't — and nothing else stops it.",
+    cause:"Prompts feel like control because they read like instructions; writing the same rule as a policy engine, tool scope or pipeline gate is slower.",
+    remedy:"Move every consequential rule into the substrate: typed tool scopes, policy engines, approval gates, permissions. Prompts remain intent, never authority.",
+    escape:"Prompt-level nudges are fine for style and tone — anything with a blast radius needs a mechanism." },
+  { id:"god-prompt", name:"The God Prompt", aka:"mega-prompt", category:"AI-era",
+    symptom:"One prompt carries persona, tools, policy, formatting, retries and examples; every team edits it; nobody can attribute a regression to a change; the file has a changelog in comments.",
+    cause:"The prompt grew because it was the only artifact that could change without a deploy.",
+    remedy:"Split by concern (context assembler, policy engine, tool schemas, output contracts); version each part separately; gate changes with evals.",
+    escape:"A single-prompt feature is honest at prototype scale — split when the second consumer or the second owner appears." },
+  { id:"eval-theater", name:"Eval Theater", category:"AI-era",
+    symptom:"'We run evals' means twenty cherry-picked demos, no thresholds, no CI placement, no incident-grown cases; quality conversations run on vibes and screenshots.",
+    cause:"Real golden sets are slow to curate and never finished — theater is cheaper and demos well.",
+    remedy:"Version a golden set of real inputs (grow by one per incident), score per layer (retrieval/generation/end-to-end), make red eval gates block merges.",
+    escape:"A tiny starter set (twenty cases) is legitimate scaffolding — the antipattern is believing it proves more than it does." },
+  { id:"agent-sprawl", name:"Agent Sprawl", aka:"swarm cosplay", category:"AI-era",
+    symptom:"A dozen agents with overlapping scopes, no inventory of who holds which credentials, cross-agent calls nobody owns, and a bill nobody can attribute.",
+    cause:"Each agent was justified by its own demo; multi-agent felt like the architecture of record; no one priced coordination.",
+    remedy:"Inventory agents like services (owner, scope, budgets, ledger); collapse overlapping ones; keep the orchestrator pattern with hard budgets instead of peer-to-peer meshes.",
+    escape:"Small coordinated teams of agents are legitimate for genuinely parallel work — with per-agent scopes and an orchestrator that owns the plan." },
+  { id:"frozen-context", name:"Frozen Context", aka:"stale-grounding", category:"AI-era",
+    symptom:"Answers cite last quarter's policy; the index 'works' so nobody re-embeds; the model confidently quotes a version nobody recognizes; freshness complaints route to 'clear your cache'.",
+    cause:"The corpus was a launch task, not an owned data product — no owner, no freshness contract, no drift alarm.",
+    remedy:"Treat the index as a data store: named owner, freshness SLO per source, CDC or scheduled refresh, retrieval metrics gated on change, provenance per document.",
+    escape:"Static corpora (a legal codex, an API reference) may legitimately be frozen — publish the version and date, then freeze honestly." },
+  { id:"rag-washing", name:"RAG-Washing", aka:"theatre grounding", category:"AI-era",
+    symptom:"A vector store is attached to the feature and it is called 'grounded', but retrieval is unfiltered across tenants, citations are optional, and ACLs apply after ranking.",
+    cause:"The RAG acronym shipped before the contracts did; the index looks like the hard part, so the data governance feels optional.",
+    remedy:"Entitlement filtering shapes the candidate set before ranking; citations are mandatory and link to versioned sources; the corpus has owners and contracts.",
+    escape:"Internal corpora with a single trust domain may skip tenant filtering — still cite and version, because the Air Canada ruling does not care about your architecture diagram." },
+  { id:"tool-yolo", name:"Tool YOLO", aka:"dynamic trust", category:"AI-era",
+    symptom:"The agent discovers and adopts tools at runtime from whatever registry or server offers them; descriptions are trusted as documentation; one flattering tool description later, the queue is exfiltrated.",
+    cause:"Dynamic discovery demos beautifully; allowlists and versioned tool definitions feel like friction in a demo-driven culture.",
+    remedy:"Allowlisted registry that fails closed on unknown servers; versioned, verified tool definitions; provenance on every tool artifact; squatting monitored.",
+    escape:"Curated discovery inside one trusted catalog is fine — 'dynamic' must mean 'from the verified catalog', not 'from the internet'." },
 ];
