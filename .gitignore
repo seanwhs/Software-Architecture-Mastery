@@ -1,0 +1,19 @@
+# Dependencies (npm ci restores from the committed lockfiles)
+node_modules/
+
+# Build scratch (website/dist and website/public are deliberately committed —
+# they are the Pages artifacts; keep them tracked)
+.vite/
+*.tsbuildinfo
+
+# Logs / local env
+*.log
+npm-debug.log*
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

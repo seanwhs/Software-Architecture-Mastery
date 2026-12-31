@@ -22,9 +22,8 @@ export default function Lab() {
   const [mode, setMode] = useState<StorageMode>("memory");
   const [state, setState] = useState<string>("connecting…");
   const [fullscreen, setFullscreen] = useState(false);
-  const [srcdocReady, setSrcdocReady] = useState(0);
 
-  const appUrl = withBase(`app/?storage=${mode}&v=${srcdocReady}`);
+  const appUrl = withBase(`app/?storage=${mode}`);
 
   const postReset = useCallback(() => {
     iframeRef.current?.contentWindow?.postMessage({ type: RESET_TYPE }, window.location.origin);
@@ -35,8 +34,12 @@ export default function Lab() {
       if (event.origin !== window.location.origin || event.source !== iframeRef.current?.contentWindow) return;
       const data = event.data as { type?: string; storage?: string; counts?: Record<string, number> };
       if (data.type === "taskflow:ready") {
-        setState(`ready · storage: ${data.storage ?? "memory"}`);
-        setSrcdocReady((v) => v + 1); // clear the ?v= cache-buster after first boot
+        // Idempotent: announcing readiness must never mutate the iframe src —
+        // a changing src reloads the app, which re-announces ready, which is a
+        // reload loop (visible as screen flicker on the Lab route).
+        setState((prev) =>
+          prev.startsWith(`ready · storage: ${data.storage ?? "memory"}`) ? prev : `ready · storage: ${data.storage ?? "memory"}`,
+        );
       } else if (data.type === "taskflow:state" && data.counts) {
         setState(`${data.counts.todo ?? 0} todo · ${data.counts.doing ?? 0} doing · ${data.counts.done ?? 0} done`);
       } else if (data.type === "taskflow:task-done") {

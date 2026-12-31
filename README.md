@@ -79,6 +79,7 @@ npx serve dist -s
 | `BrowserRouter basename={import.meta.env.BASE_URL}` | `website/src/main.tsx` |
 | No hard-coded `/` asset paths — anywhere, including the embedded app | `checks/check-offline-fallback.mjs` + `website/scripts/copy-404.mjs` (fails the build) |
 | `dist/index.html → dist/404.html` | the portal build script, asserted by the checks |
+| Direct page loads answer 200 (not the 404-status fallback) | `website/scripts/route-fallbacks.mjs` emits an `index.html` per Reader/Tutorials page in `dist/` |
 | Embedded bundle resolves on Pages sub-paths | `app/vite.config.ts` uses `base: "./"`; verified by `check-embedded-app.mjs` |
 | No `node_modules/` ships in archives | packaging convention; `npm ci` restores exactly (both lockfiles committed) |
 | FOSS licenses attributed | `checks/check-license-audit.mjs` against `THIRD_PARTY_NOTICES.md` |

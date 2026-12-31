@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Card, SectionTitle } from "../components/ui/card";
 import { RenderMarkdown, findMatches } from "./Reader";
 import { fetchDocument, TUTORIAL_PARTS, type DocMeta } from "../lib/content";
@@ -69,8 +69,7 @@ export default function Tutorials() {
           </nav>
           <p className="mt-3 text-[11px] leading-snug text-[color:var(--color-inksub)]">
             The finished app for every step lives in <code className="font-[family-name:var(--font-num)]">app/</code> —{" "}
-            <a className="underline" href={withBase("app/")} target="_blank" rel="noreferrer">open it standalone</a> or on the{" "}
-            <a className="underline" href="#/lab">Live App route</a>.
+            <a className="underline" href={withBase("app/")} target="_blank" rel="noreferrer">open it standalone</a> or on the{" "}<Link className="underline" to="/lab">Live App route</Link>.
           </p>
         </Card>
       </aside>
