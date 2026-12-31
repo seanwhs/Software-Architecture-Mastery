@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Brain, Calculator, Code2, Gamepad2, LineChart, Printer, Presentation, Scale, ShieldAlert, Network } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, Bug, Calculator, Code2, FilePen, Gamepad2, Gauge, LineChart, MessageSquare, Printer, Presentation, Scale, Shapes, ShieldAlert, Spline, Swords, Network } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Badge, Card, CardTeal, Progress, SectionTitle } from "../components/ui/card";
@@ -16,29 +16,36 @@ const MODULES = [
 ];
 
 const QUICK_LINKS = [
-  { to: "/books", icon: BookOpen, title: "Read the book", desc: "13 chapters + 3 appendices + field notes, searchable, with rigor toggles" },
+  { to: "/books", icon: BookOpen, title: "Read the book", desc: "13 chapters + 3 appendices + 6 field notes, searchable, with rigor toggles" },
   { to: "/tutorials", icon: Code2, title: "Build TaskFlow", desc: "Parts 00–06 verified against the shipped app, plus extension Parts 07–10" },
-  { to: "/architecture", icon: Network, title: "Architecture field guide", desc: "36 topics from SOLID to sharding, with code in four languages" },
+  { to: "/architecture", icon: Network, title: "Architecture field guide", desc: "60 topics from SOLID to RAG pipelines, with code in four languages" },
+  { to: "/simulations", icon: Spline, title: "Watch systems move", desc: "6 live simulators: hash rings, circuit breakers, LRU, CAP, backpressure, token buckets" },
+  { to: "/patterns", icon: Shapes, title: "Map the patterns", desc: "50 patterns with when-to/when-not-to and cross-linked neighborhoods" },
+  { to: "/antipatterns", icon: Bug, title: "Name the rot", desc: "24 antipatterns: symptoms, causes, remedies and the honest escape hatches" },
   { to: "/lab", icon: Presentation, title: "Run the live app", desc: "TaskFlow embedded in client-side sandbox mode" },
   { to: "/game", icon: Gamepad2, title: "Play StackTown", desc: "3D capacity-planning simulator with SLO scoring" },
-  { to: "/quiz", icon: Brain, title: "Enter the quiz arena", desc: "Timed rounds, streak bonuses, an explanation for every answer" },
+  { to: "/quiz", icon: Brain, title: "Enter the quiz arena", desc: "100 questions incl. AI-era systems and API contracts — timed, streaked, explained" },
   { to: "/playground", icon: Calculator, title: "Run the numbers", desc: "Availability, queueing, cache AMAT, sharding and rate-limit calculators" },
-  { to: "/cases", icon: ShieldAlert, title: "Diagnose outages", desc: "Eight case studies — form your own analysis before the reveal" },
-  { to: "/decisions", icon: Scale, title: "Walk a decision", desc: "Data store, microservices, consistency — interactive trade-off trees" },
-  { to: "/glossary", icon: BookOpen, title: "Study the glossary", desc: "110+ terms with leitner-box flashcards" },
-  { to: "/cheatsheets", icon: Printer, title: "Grab a cheat sheet", desc: "Ten printable quick references for design reviews" },
+  { to: "/katas", icon: Swords, title: "Tackle a kata", desc: "8 realistic scenarios with timebox timer and weighted rubric self-scoring" },
+  { to: "/interview", icon: MessageSquare, title: "Drill system design", desc: "6 interview prompts with phase checklists and estimation anchors" },
+  { to: "/cases", icon: ShieldAlert, title: "Diagnose outages", desc: "14 case studies — form your own analysis before the reveal" },
+  { to: "/decisions", icon: Scale, title: "Walk a decision", desc: "Six interactive trees: data store, consistency, caching, messaging, tenancy" },
+  { to: "/quality", icon: Gauge, title: "Master the -ilities", desc: "16 quality attributes with tactics, signals and the tension web" },
+  { to: "/adr", icon: FilePen, title: "Write an ADR", desc: "Nygard-format decision records, saved locally, exportable to your repo" },
+  { to: "/glossary", icon: BookOpen, title: "Study the glossary", desc: "180 terms with leitner-box flashcards" },
+  { to: "/cheatsheets", icon: Printer, title: "Grab a cheat sheet", desc: "17 printable quick references for design reviews" },
   { to: "/tracker", icon: LineChart, title: "Track mastery", desc: "Quizzes, labs, exports — all local, nothing leaves your browser" },
 ];
 
 const STATS = [
   { n: "13+3", label: "book chapters + appendices" },
-  { n: "36", label: "field-guide topics" },
+  { n: "60", label: "field-guide topics" },
   { n: "11", label: "tutorial parts" },
   { n: "100", label: "quiz questions" },
-  { n: "106", label: "glossary terms" },
-  { n: "8", label: "case studies" },
-  { n: "11", label: "cheat sheets" },
-  { n: "5", label: "live calculators" },
+  { n: "180", label: "glossary terms" },
+  { n: "50", label: "patterns mapped" },
+  { n: "14", label: "case studies" },
+  { n: "11", label: "interactive tools" },
 ];
 
 export default function Home() {
@@ -64,7 +71,8 @@ export default function Home() {
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-[color:var(--color-inksub)]">
               A complete course for working developers: six modules from SOLID to system design and governance,
               taught through one runnable hexagonal TypeScript application — with a workbook of graded labs,
-              a 3D simulator, an embedded live app, a quiz arena, outage case studies and a full architecture field guide.
+              a 3D simulator, six live systems sims, a pattern atlas, architecture katas, an interview trainer,
+              an ADR workshop, a quiz arena, outage case studies and a 60-topic architecture field guide.
               Everything ships in this repository and runs offline.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">

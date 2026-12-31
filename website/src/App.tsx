@@ -17,6 +17,13 @@ import Glossary from "./routes/Glossary";
 import Cases from "./routes/Cases";
 import CheatSheets from "./routes/CheatSheets";
 import Decisions from "./routes/Decisions";
+import Simulations from "./routes/Simulations";
+import Patterns from "./routes/Patterns";
+import AntiPatterns from "./routes/AntiPatterns";
+import Quality from "./routes/Quality";
+import Katas from "./routes/Katas";
+import Interview from "./routes/Interview";
+import Adr from "./routes/Adr";
 import { markVisited } from "./lib/tracker";
 
 function RouteEffects() {
@@ -49,6 +56,13 @@ export default function App() {
           <Route path="/cases" element={<Cases />} />
           <Route path="/cheatsheets" element={<CheatSheets />} />
           <Route path="/decisions" element={<Decisions />} />
+          <Route path="/simulations" element={<Simulations />} />
+          <Route path="/patterns" element={<Patterns />} />
+          <Route path="/antipatterns" element={<AntiPatterns />} />
+          <Route path="/quality" element={<Quality />} />
+          <Route path="/katas" element={<Katas />} />
+          <Route path="/interview" element={<Interview />} />
+          <Route path="/adr" element={<Adr />} />
           <Route path="/library" element={<Library />} />
           <Route path="/tracker" element={<Tracker />} />
           <Route path="/about" element={<About />} />

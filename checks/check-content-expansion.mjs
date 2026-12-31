@@ -12,36 +12,55 @@ const countMatches = (file, re) => {
   return [...text.matchAll(re)].length;
 };
 
-// 1) Field guide topics (topics-core + topics-extended)
+// 1) Field guide topics (topics-core + topics-extended + topics-mastery)
 const coreTopics = countMatches("lib/topics-core.ts", /\{ id:"/g);
 const extTopics = countMatches("lib/topics-extended.ts", /\{ id:"/g);
-if (coreTopics + extTopics >= 30) pass(`field guide ships ${coreTopics + extTopics} topics (≥ 30)`);
-else fail(`field guide topics dropped to ${coreTopics + extTopics} (≥ 30 expected)`);
+const masteryTopics = countMatches("lib/topics-mastery.ts", /\{ id:"/g);
+const totalTopics = coreTopics + extTopics + masteryTopics;
+if (totalTopics >= 60) pass(`field guide ships ${totalTopics} topics (≥ 60)`);
+else fail(`field guide topics dropped to ${totalTopics} (≥ 60 expected)`);
 
 // 2) Glossary terms
 const glossary = countMatches("lib/glossary.ts", /\{ term: "/g);
-if (glossary >= 100) pass(`glossary ships ${glossary} terms (≥ 100)`);
-else fail(`glossary terms dropped to ${glossary} (≥ 100 expected)`);
+if (glossary >= 180) pass(`glossary ships ${glossary} terms (≥ 180)`);
+else fail(`glossary terms dropped to ${glossary} (≥ 180 expected)`);
 
-// 3) Case studies — exactly the promised eight
+// 3) Case studies — exactly the promised fourteen
 const cases = countMatches("lib/cases.ts", /\n    id: "/g);
-if (cases === 8) pass(`case-study library ships 8 cases`);
-else fail(`case-study library has ${cases} cases (8 expected)`);
+if (cases === 14) pass(`case-study library ships 14 cases`);
+else fail(`case-study library has ${cases} cases (14 expected)`);
 
 // 4) Cheat sheets
 const sheets = countMatches("lib/cheatsheets.ts", /\n    id: "/g);
-if (sheets >= 10) pass(`cheat sheets ship ${sheets} sheets (≥ 10)`);
-else fail(`cheat sheets dropped to ${sheets} (≥ 10 expected)`);
+if (sheets >= 17) pass(`cheat sheets ship ${sheets} sheets (≥ 17)`);
+else fail(`cheat sheets dropped to ${sheets} (≥ 17 expected)`);
 
 // 5) Quiz arena bank
 const quiz = countMatches("lib/quizBank.ts", /\{ id: "q-/g);
-if (quiz >= 40) pass(`quiz arena bank ships ${quiz} questions (≥ 40)`);
-else fail(`quiz bank dropped to ${quiz} (≥ 40 expected)`);
+if (quiz >= 100) pass(`quiz arena bank ships ${quiz} questions (≥ 100)`);
+else fail(`quiz bank dropped to ${quiz} (≥ 100 expected)`);
 
 // 6) Decision trees
 const trees = countMatches("lib/decisions.ts", /\n    id: "/g);
-if (trees === 3) pass(`decision guides ship 3 trees`);
-else fail(`decision guides have ${trees} trees (3 expected)`);
+if (trees === 6) pass(`decision guides ship 6 trees`);
+else fail(`decision guides have ${trees} trees (6 expected)`);
+
+// 6b) v2.0 catalogs: pattern atlas, antipatterns, quality attributes, katas & drills
+const patterns = countMatches("lib/patterns.ts", /\n  \{ id:"/g);
+if (patterns >= 50) pass(`pattern atlas ships ${patterns} patterns (≥ 50)`);
+else fail(`pattern atlas dropped to ${patterns} patterns (≥ 50 expected)`);
+
+const antipatterns = countMatches("lib/antipatterns.ts", /\n  \{ id:"/g);
+if (antipatterns >= 24) pass(`antipattern catalog ships ${antipatterns} entries (≥ 24)`);
+else fail(`antipattern catalog dropped to ${antipatterns} entries (≥ 24 expected)`);
+
+const quality = countMatches("lib/quality.ts", /\n  \{ id:"/g);
+if (quality >= 16) pass(`quality-attribute explorer ships ${quality} attributes (≥ 16)`);
+else fail(`quality-attribute explorer dropped to ${quality} attributes (≥ 16 expected)`);
+
+const katas = countMatches("lib/katas.ts", /\n  \{ id:"/g);
+if (katas >= 14) pass(`practice engine ships ${katas} katas+drills (≥ 14)`);
+else fail(`practice engine dropped to ${katas} katas+drills (≥ 14 expected)`);
 
 // 7) Field notes essays: authored + synced + manifest-registered
 const essaysDir = join(REPO, "content", "essays");
@@ -69,7 +88,7 @@ if (!existsSync(essaysDir)) {
 
 // 8) The expansion routes exist in the router and in the nav
 const appTsx = readFileSync(join(src, "App.tsx"), "utf-8");
-for (const route of ["playground", "quiz", "glossary", "cases", "cheatsheets", "decisions"]) {
+for (const route of ["playground", "quiz", "glossary", "cases", "cheatsheets", "decisions", "simulations", "patterns", "antipatterns", "quality", "katas", "interview", "adr"]) {
   if (appTsx.includes(`"/${route}"`)) pass(`route /${route} registered in the router`);
   else fail(`route /${route} missing from App.tsx`);
 }

@@ -1,10 +1,11 @@
-/** Architecture Field Guide — merged topic catalogue (core + extended expansion). */
+/** Architecture Field Guide — merged topic catalogue (core + extended + v2.0 mastery set). */
 import { CORE_TOPICS, type Topic, type Lang } from "./topics-core";
 import { EXTENDED_TOPICS } from "./topics-extended";
+import { MASTERY_TOPICS } from "./topics-mastery";
 
 export type { Topic, Lang };
 
-export const TOPICS: Topic[] = [...CORE_TOPICS, ...EXTENDED_TOPICS];
+export const TOPICS: Topic[] = [...CORE_TOPICS, ...EXTENDED_TOPICS, ...MASTERY_TOPICS];
 
 export const LANGS: Lang[] = ["Python", "JavaScript", "C++", "Java"];
 
@@ -25,4 +26,7 @@ export const TOPIC_FLOWS: Record<string, string[]> = {
   "deployment-strategies": ["Build once", "Canary 5%", "Gate on SLOs", "Promote 100%"],
   "data-consistency": ["Write to primary", "Replicate", "Quorum ack", "Replica reads"],
   sharding: ["Request + key", "Router / directory", "Shard N", "Scatter-gather guard"],
+  "rag-architecture": ["Question", "Hybrid retrieval", "Re-rank top-k", "Grounded answer + citation"],
+  "llm-gateway": ["Feature request", "AI gateway policy", "Route / cache / meter", "Model provider"],
+  "cell-based": ["Edge router", "Cell directory", "Cell N (full stack)", "Failover cell"],
 };

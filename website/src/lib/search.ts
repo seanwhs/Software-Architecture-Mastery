@@ -5,6 +5,10 @@ import { GLOSSARY } from "./glossary";
 import { TOPICS } from "./architectureTopics";
 import { CASE_STUDIES } from "./cases";
 import { CHEAT_SHEETS } from "./cheatsheets";
+import { PATTERNS } from "./patterns";
+import { ANTIPATTERNS } from "./antipatterns";
+import { QUALITY_ATTRIBUTES } from "./quality";
+import { KATAS, DRILLS } from "./katas";
 
 export interface SearchHit {
   title: string;
@@ -30,6 +34,11 @@ const KIND_GLOSSARY = "Glossary";
 const KIND_TOPIC = "Field guide";
 const KIND_CASE = "Case study";
 const KIND_SHEET = "Cheat sheet";
+const KIND_PATTERN = "Pattern";
+const KIND_ANTI = "Antipattern";
+const KIND_QUALITY = "Quality attribute";
+const KIND_KATA = "Kata";
+const KIND_DRILL = "Design drill";
 
 let indexPromise: Promise<IndexedDoc[]> | null = null;
 
@@ -68,6 +77,26 @@ async function buildIndex(): Promise<IndexedDoc[]> {
     const lines = s.blocks.flatMap((b) => b.kind === "list" ? [b.heading, ...b.items] : [b.heading, ...b.head, ...b.rows.flat()]);
     const text = `${s.title} ${s.kicker} ${lines.join(" ")}`.toLowerCase();
     docs.push({ title: s.title, kind: KIND_SHEET, route: `/cheatsheets?sheet=${s.id}`, text, raw: lines.join(" · ") });
+  }
+  for (const p of PATTERNS) {
+    const text = `${p.name} ${p.category} ${p.summary} ${p.useWhen.join(" ")} ${p.notWhen.join(" ")}`.toLowerCase();
+    docs.push({ title: `${p.name} (pattern)`, kind: KIND_PATTERN, route: `/patterns?pattern=${p.id}`, text, raw: p.summary });
+  }
+  for (const a of ANTIPATTERNS) {
+    const text = `${a.name} ${a.aka ?? ""} ${a.category} ${a.symptom} ${a.cause} ${a.remedy}`.toLowerCase();
+    docs.push({ title: `${a.name} (antipattern)`, kind: KIND_ANTI, route: `/antipatterns`, text, raw: a.symptom });
+  }
+  for (const q of QUALITY_ATTRIBUTES) {
+    const text = `${q.name} ${q.aka ?? ""} ${q.definition} ${q.tactics.join(" ")}`.toLowerCase();
+    docs.push({ title: `${q.name} (quality attribute)`, kind: KIND_QUALITY, route: `/quality`, text, raw: q.definition });
+  }
+  for (const k of KATAS) {
+    const text = `${k.title} ${k.blurb} ${k.scenario}`.toLowerCase();
+    docs.push({ title: `Kata: ${k.title}`, kind: KIND_KATA, route: `/katas`, text, raw: k.blurb });
+  }
+  for (const d of DRILLS) {
+    const text = `${d.title} ${d.prompt}`.toLowerCase();
+    docs.push({ title: `Drill: ${d.title}`, kind: KIND_DRILL, route: `/interview`, text, raw: d.prompt });
   }
   return docs;
 }

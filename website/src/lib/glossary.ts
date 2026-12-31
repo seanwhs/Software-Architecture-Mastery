@@ -14,9 +14,10 @@ export type GlossaryCategory =
   | "Distributed systems"
   | "Delivery & ops"
   | "Security"
-  | "Frontend";
+  | "Frontend"
+  | "AI-era systems";
 
-export const GLOSSARY: GlossaryTerm[] = [
+const GLOSSARY_CORE: GlossaryTerm[] = [
   { term: "Abstraction", def: "Hiding detail behind a stable interface so callers reason about what, not how. Good abstractions leak less; bad ones leak everywhere.", category: "Principles" },
   { term: "Access control list (ACL)", def: "A list attached to a resource stating which subjects may perform which actions on it.", category: "Security" },
   { term: "Aggregate (DDD)", def: "A cluster of domain objects treated as one consistency unit; invariants hold inside the aggregate boundary and changes enter through its root.", category: "Architecture", module: "M3" },
@@ -125,6 +126,93 @@ export const GLOSSARY: GlossaryTerm[] = [
   { term: "Zipkin / Jaeger", def: "Distributed tracing backends that store and visualize spans collected via OpenTelemetry.", category: "Delivery & ops" },
 ];
 
+/** v2.0 expansion terms — 74 additions including the new AI-era systems category. */
+const GLOSSARY_EXPANSION: GlossaryTerm[] = [
+  { term: "Consistent hashing", def: "Distributes keys over a ring so adding or removing nodes moves only ~1/n of the keys instead of remapping everything — the backbone of caches, sharding and CDNs.", category: "Distributed systems" },
+  { term: "Hot partition", def: "A shard or queue that receives disproportionate traffic because one key (a celebrity account, a flagship tenant) skewing the hash. Mitigations: hot-key caching, salting, routing directories.", category: "Distributed systems" },
+  { term: "Quorum", def: "The minimum number of replicas that must acknowledge a read or write (R + W > N for overlap). Quorums tune the consistency–latency–availability dial per operation.", category: "Distributed systems" },
+  { term: "Vector clock", def: "A logical timestamp structure that tracks causal history across replicas, letting systems distinguish 'concurrent' from 'ordered' events without wall clocks.", category: "Distributed systems" },
+  { term: "Gossip protocol", def: "Peer-to-peer state dissemination where nodes periodically exchange state with random peers — eventually consistent, resilient, and slowly converging.", category: "Distributed systems" },
+  { term: "Split brain", def: "Two partitions each believe they are primary and accept writes. Prevented by quorum fencing or witness nodes; the aftermath requires careful reconciliation.", category: "Distributed systems" },
+  { term: "Leader election", def: "The process by which replicas agree on a single coordinator/primary. Good implementations pair with fencing so a deposed leader cannot keep writing.", category: "Distributed systems" },
+  { term: "Fencing token", def: "A monotonically increasing number issued with each new lease/leadership, checked on every write — so a stale leader with expired authority is rejected by storage.", category: "Distributed systems" },
+  { term: "Clock skew", def: "The difference between machines' clocks. Distributed systems use logical clocks (lamport/vector) and hybrid setups because skew makes 'what happened first' unreliable.", category: "Distributed systems" },
+  { term: "Consensus", def: "The problem of replicas agreeing on one value despite failures (Raft, Paxo-style protocols). The backbone of leader election, distributed locks and replicated state machines.", category: "Distributed systems" },
+  { term: "Cell", def: "A self-contained deployment stack (compute + its own data) serving a subset of tenants, so failures and deploys affect one cell rather than the fleet.", category: "Architecture" },
+  { term: "Blast radius", def: "The set of things a single failure, credential leak or bad deploy can harm. Architecture's resilience job is to design boundaries that shrink it.", category: "Architecture" },
+  { term: "Walking skeleton", def: "The thinnest end-to-end version of the system — one real user outcome through every layer — built first to prove the architecture before fleshing it out.", category: "Architecture" },
+  { term: "Architectural drift", def: "The slow divergence between the documented architecture and the built one. Measured by fitness functions and drift dashboards; cured by paved roads, not memos.", category: "Architecture" },
+  { term: "Architecture decision record", def: "A short, numbered, immutable document capturing context, options, decision and consequences for one architectural choice — superseded, never edited.", category: "Architecture" },
+  { term: "Composition root", def: "The single place where concrete implementations are wired to abstractions at startup — the hexagonal system's assembly point.", category: "Architecture" },
+  { term: "Vertical slice", def: "A thin feature cut through all layers (UI → logic → data) rather than horizontal technical layers — the unit of walking-skeleton delivery and modular design.", category: "Architecture" },
+  { term: "Cross-cutting concern", def: "Behavior needed everywhere (logging, auth, retries, tenancy). Architectures decide where it lives: framework, decorator, sidecar, or platform.", category: "Architecture" },
+  { term: "Fine-tuning", def: "Continuing model training on your data to change style/format/behavior. Fits tone and structure, not living knowledge — freshness belongs to retrieval.", category: "AI-era systems" },
+  { term: "Branch by abstraction", def: "Creating an abstraction seam in code so large changes can be developed incrementally on main, switching implementations when ready.", category: "Architecture" },
+  { term: "Model version pinning", def: "Fixing the exact model version (and prompt template) a feature uses, with an explicit upgrade process — 'the provider updated it' is not a changelog.", category: "AI-era systems" },
+  { term: "Conflict resolution", def: "The policy applied when concurrent writes diverge: last-writer-wins, CRDT merge, region ownership, or ask-the-user. A per-data-type product decision, not an implementation detail.", category: "Distributed systems" },
+  { term: "Exactly-once delivery", def: "The transport claim that each message processes once. True exactly-once effects require application-level dedupe (idempotent consumer); treat broker guarantees as exactly-once processing within scoped transactions at best.", category: "Distributed systems" },
+  { term: "Information hiding", def: "Designing modules around secrets — implementation decisions that may change — so each module hides something the rest of the system need not know.", category: "Principles" },
+  { term: "Connascence", def: "A finer-grained vocabulary for coupling: two components are connascent if a change in one requires a matching change in the other (name, type, position, algorithm…).", category: "Principles" },
+  { term: "Postel's law", def: "Be conservative in what you send, liberal in what you accept — at protocol edges. Post-2020 nuance: accept liberally at trust boundaries only after validation, or it becomes a security hole.", category: "Principles" },
+  { term: "Sunk cost fallacy", def: "Continuing an architecturally failing approach because 'we've already invested'. ADRs and kill criteria are the countermeasure: revisit on evidence.", category: "Principles" },
+  { term: "Semantic search", def: "Matching by meaning rather than keywords: queries and documents are embedded into a shared vector space and compared by similarity — the retrieval layer under RAG.", category: "AI-era systems" },
+  { term: "Data mesh", def: "A socio-technical approach where data ownership is distributed to domain teams publishing data as products, with federated governance and a self-serve platform — decentralization with guardrails.", category: "Data" },
+  { term: "Slowly changing dimension", def: "How a data warehouse tracks attribute changes over time (SCD types): overwrite, keep full history, or keep current + previous. The billing-dispute happiness of next year depends on choosing well.", category: "Data" },
+  { term: "Optimistic concurrency", def: "Assume no conflict, commit with a version check (ETag/If-Match or version column), and handle the rare conflict — cheaper than locking for low-contention writes.", category: "Data" },
+  { term: "Pessimistic locking", def: "Take the lock before writing. Correct for high-contention hot rows, dangerous for distributed latency and deadlocks.", category: "Data" },
+  { term: "Read amplification", def: "Extra reads caused by design (index depth, scatter-gather, per-row lookups). The N+1 query is read amplification's most common face.", category: "Data" },
+  { term: "Write amplification", def: "When one logical write causes many physical writes (indexes, replication, LSM compaction). Costs disk lifetime and tail latency.", category: "Data" },
+  { term: "Keyset pagination", def: "Anchoring the next page on the last-seen key (WHERE id > last) instead of an offset — stable under concurrent inserts, fast at depth.", category: "Data" },
+  { term: "Snapshot isolation", def: "Readers see a consistent point-in-time version of the database without blocking writers — the default model in Postgres and most modern stores.", category: "Data" },
+  { term: "Two-phase commit", def: "A coordinator prepares all participants, then commits — atomic across resources, but blocking under coordinator failure and deadly for latency. Sagas exist largely to avoid it.", category: "Data" },
+  { term: "Change data capture", def: "Streaming row-level changes from a database's transaction log to downstream systems — replication as integration, without dual writes.", category: "Data" },
+  { term: "Medallion architecture", def: "Lakehouse pipeline pattern: bronze (raw immutable) → silver (cleaned/conformed) → gold (serving aggregates), with quality contracts at each boundary.", category: "Data" },
+  { term: "Time travel (tables)", def: "Querying a table as of a previous version/snapshot — a lakehouse table-format feature enabling reproducible analytics and easy rollback.", category: "Data" },
+  { term: "Data contract", def: "An explicit, enforced agreement on a dataset's schema, semantics, quality and SLA — the governance unit that keeps analytics platforms from rotting.", category: "Data" },
+  { term: "Chained failure", def: "When one component's slowness propagates through synchronous dependencies, turning a single fault into a system-wide latency collapse. Timeouts, breakers and bulkheads interrupt chains.", category: "Distributed systems" },
+  { term: "Retry storm", def: "Amplified load caused by many clients retrying simultaneously — retries multiply traffic exactly when the system can least afford it. Jitter and retry budgets tame them.", category: "Distributed systems" },
+  { term: "Hedged request", def: "Sending a duplicate request after a delay when the first is slow, taking the faster answer — a tail-latency tactic that trades capacity for p99.", category: "Distributed systems" },
+  { term: "Temperature", def: "The sampling parameter controlling output randomness in generation. Lower = deterministic and reproducible (evals, extraction); higher = varied (brainstorms). An eval-stability decision, not a vibe.", category: "AI-era systems" },
+  { term: "Embedding", def: "A dense numeric vector representing text/image meaning, such that similar inputs land close together in vector space — the atomic unit of semantic search and RAG.", category: "AI-era systems" },
+  { term: "Agent loop", def: "The plan → act (tool call) → observe → re-plan cycle an agentic system runs. Architectural duties: step budgets, spend caps, traces, and confirmation gates on irreversible tools.", category: "AI-era systems" },
+  { term: "GitOps", def: "Declaring desired system state in Git and reconciling it automatically — the deploy pipeline becomes a pull toward declared state.", category: "Delivery & ops" },
+  { term: "Shadow deployment", def: "Serve real traffic to a new version without returning its responses to users — compare behavior against production to validate a rewrite before it carries risk.", category: "Delivery & ops" },
+  { term: "Paved road", def: "The platform team's golden path: the supported, automated way to build and ship a service (scaffold, observability, security defaults). Make the easy road and the correct road the same road.", category: "Delivery & ops" },
+  { term: "Internal developer platform", def: "The self-service product platform teams build — environment provisioning, deploy pipelines, golden paths. DORA 2025: the foundation AI-assisted delivery compounds on.", category: "Delivery & ops" },
+  { term: "Burn rate", def: "How fast an error budget is being consumed relative to the window. Multi-window burn alerts (fast + slow) catch both sudden collapses and slow leaks.", category: "Delivery & ops" },
+  { term: "Steady-state hypothesis", def: "The chaos-engineering statement of 'normal' — measurable signals that must hold during an experiment, with an abort condition if they don't.", category: "Delivery & ops" },
+  { term: "Progressive delivery", def: "Releasing through stages of increasing exposure (canary → cohort → fleet) with automated gates on signals — deployment decoupled from risk.", category: "Delivery & ops" },
+  { term: "Ephemeral environment", def: "A disposable per-change stack (provisioned on PR, destroyed on merge) that makes 'works in staging' mean 'works in this change's own copy' — cost-bounded by auto-expiry.", category: "Delivery & ops" },
+  { term: "Hot / warm / cold standby", def: "Failover tiers: fully-scaled duplicate (hot, instant switch), running-but-idle (warm, minutes), or restore-from-backup (cold, hours). RTO/RPO requirements pick the tier.", category: "Delivery & ops" },
+  { term: "Failure injection", def: "Deliberately introducing faults (latency, errors, instance kills) under controlled conditions — chaos engineering's mechanism, always paired with a steady-state hypothesis and abort condition.", category: "Delivery & ops" },
+  { term: "DORA metrics", def: "The four delivery-performance keys: deployment frequency, lead time for changes, change failure rate, and time to restore. Measure them; they respond to architecture quality.", category: "Delivery & ops" },
+  { term: "Platform engineering", def: "Building an internal developer platform — golden paths, self-service infra, paved-road guardrails — so product teams ship without queueing on ops. DORA 2025: the foundation AI gains compound on.", category: "Delivery & ops" },
+  { term: "Context window", def: "How much text a model can consider at once — the budget your retrieval, history and instructions share. Design RAG around it: re-rank to few, high-value chunks instead of stuffing.", category: "AI-era systems" },
+  { term: "Blast radius reduction", def: "Deliberate containment of compromise: least-privilege credentials, scoped tokens, bulkheaded permissions, short-lived secrets — so one leak is an incident, not a breach.", category: "Security" },
+  { term: "Threat modeling", def: "Structured 'what can go wrong here' analysis (STRIDE-style) done per feature at design time — cheap findings, before code exists.", category: "Security" },
+  { term: "Secret rotation", def: "Regularly replacing credentials so any leak has a bounded lifetime. Requires runtime injection (never baked images) and zero-downtime dual-credential windows.", category: "Security" },
+  { term: "MCP (Model Context Protocol)", def: "An open standard for connecting AI applications to tools and data sources through typed servers — the emerging 'USB-C' layer for agentic integrations.", category: "AI-era systems" },
+  { term: "Semantic cache", def: "Caching LLM responses by meaning (embedding similarity) as well as exact match — identical and near-duplicate questions stop re-billing inference.", category: "AI-era systems" },
+  { term: "Guardrails", def: "Automated boundary checks around model outputs: schema validation, refusal policies, PII redaction, safety classifiers — applied at the boundary, monitored like any control.", category: "AI-era systems" },
+  { term: "Golden dataset", def: "A curated set of real inputs with expected behaviors used to evaluate AI changes — the regression suite for behavior you cannot unit-test.", category: "AI-era systems" },
+  { term: "Hallucination", def: "A model generating confident but unsupported content. Architectural mitigation is grounding: retrieval with citations, verification steps, and UX that shows evidence.", category: "AI-era systems" },
+  { term: "Prompt injection", def: "Attacks that smuggle instructions into model context (documents, web pages, tool output) to hijack behavior. Defenses: treat retrieved content as data, privilege-separate tools, validate outputs.", category: "AI-era systems" },
+  { term: "Chunking", def: "Splitting documents into retrieval units. Structural chunking (sections, tables) beats fixed character counts — retrieval quality is capped by chunk quality.", category: "AI-era systems" },
+  { term: "ANN search", def: "Approximate nearest-neighbor search (HNSW, IVF): sub-linear similarity lookup that trades a quantifiable amount of recall for latency at scale.", category: "AI-era systems" },
+  { term: "Inference cost", def: "The per-answer spend of a model feature (tokens × price × request count). A first-class architectural metric: cache, route by tier, budget per feature.", category: "AI-era systems" },
+  { term: "Harness engineering", def: "Building the scaffolding around models — tools, budgets, verification, retries, evals — that turns raw model capability into reliable product behavior. DORA/InfoQ 2025's term for where AI value actually comes from.", category: "AI-era systems" },
+  { term: "Re-ranking", def: "A second-stage model that scores retrieved candidates for relevance before generation — the cheapest large quality win in most RAG pipelines.", category: "AI-era systems" },
+  { term: "State tiers", def: "The frontend discipline of placing state where it belongs: URL (shareable), server cache (remote truth), client store (session), local persistence (offline) — and knowing the sync rules between them.", category: "Frontend" },
+  { term: "Optimistic UI", def: "Applying the expected result locally before the server confirms, rolling back on failure — pairs with idempotency keys and sync queues.", category: "Frontend" },
+  { term: "Code splitting", def: "Shipping only the JavaScript a route needs, deferring the rest — the single highest-leverage bundle-budget tactic for SPAs.", category: "Frontend" },
+  { term: "Service worker", def: "A programmable network proxy in the browser: cache strategies, offline fallbacks, background sync — the machinery under offline-first.", category: "Frontend" },
+  { term: "RUM", def: "Real User Monitoring — performance telemetry from actual users in actual markets. Lab numbers miss the networks your users really have.", category: "Frontend" },
+  { term: "INP", def: "Interaction to Next Paint — the Core Web Vitals responsiveness metric replacing FID: how quickly the UI reacts to user input across the whole session.", category: "Frontend" },
+  { term: "Micro-frontend", def: "Independently developed/deployed UI fragments composed into one product. Route-level composition first; widget-level federation only with real organizational need.", category: "Frontend" },
+];
+
+export const GLOSSARY: GlossaryTerm[] = [...GLOSSARY_CORE, ...GLOSSARY_EXPANSION];
+
 export const GLOSSARY_CATEGORIES: GlossaryCategory[] = [
-  "Principles", "Architecture", "Data", "Distributed systems", "Delivery & ops", "Security", "Frontend",
+  "Principles", "Architecture", "Data", "Distributed systems", "Delivery & ops", "Security", "Frontend", "AI-era systems",
 ];

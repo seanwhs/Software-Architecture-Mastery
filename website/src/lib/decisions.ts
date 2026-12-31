@@ -143,4 +143,124 @@ export const DECISION_TREES: DecisionTree[] = [
       ], cautions: ["Say it in the UI where it matters (e.g. 'view counts may be delayed') — users forgive eventual, not wrong."] },
     ],
   },
+  {
+    id: "caching-strategy",
+    title: "Where and how to cache?",
+    kicker: "Decision guide 04",
+    intro: "Caching is a correctness decision wearing a performance costume. Answer in order; the guide converges on a cache placement and its invalidation story.",
+    root: "cch1",
+    entries: [
+      { id: "cch1", kind: "question", question: "How stale may a served value be before it causes real harm (wrong price, wrong permission, broken invariant)?", hint: "The staleness budget decides everything downstream.", options: [
+        { label: "Zero — must be the latest committed value", next: "nocache" },
+        { label: "Seconds to minutes", next: "cch2" },
+        { label: "Minutes to hours, honestly labeled", next: "cdn" },
+      ]},
+      { id: "nocache", kind: "leaf", tone: "caution", verdict: "No cache on this data — read the source of truth", reasons: [
+        "Freshness is a correctness requirement: cache layers would hide violations until they become incidents.",
+        "Buy speed elsewhere: indexes, materialized aggregates computed transactionally, smaller payloads.",
+      ], cautions: ["Do not confuse 'no cache' with 'no optimization' — the read path still deserves an index review."] },
+      { id: "cch2", kind: "question", question: "Is the data keyed by user/tenant, or shared across everyone?", options: [
+        { label: "Shared (product catalog, config, reference data)", next: "shared-cache" },
+        { label: "Per-user/tenant (profiles, dashboards)", next: "cch3" },
+      ]},
+      { id: "cch3", kind: "question", question: "Must a user see their own writes immediately (read-your-owns)?", options: [
+        { label: "Yes", next: "rys" },
+        { label: "No — eventual is fine", next: "per-user-ttl" },
+      ]},
+      { id: "rys", kind: "leaf", tone: "good", verdict: "Short-TTL cache + read-your-owns routing", reasons: [
+        "Cache reads are cheap; route the user's own recent writes to the primary (or version-check) for the freshness window.",
+        "Invalidation on write + short TTL bounds staleness without a distributed coherence project.",
+      ], cautions: ["Two mechanisms (routing + TTL) must agree on the same freshness window — document it."] },
+      { id: "per-user-ttl", kind: "leaf", tone: "good", verdict: "Per-user/tenant cache with TTL + write invalidation", reasons: [
+        "Tenant-keyed entries keep isolation; TTL bounds staleness mechanically.",
+        "Watch the hot-tenant problem: cap entries per tenant, single-flight on misses.",
+      ], cautions: ["Cache does not own truth: a cache miss must always be servable by the origin under load — budget origin capacity for misses."] },
+      { id: "shared-cache", kind: "leaf", tone: "good", verdict: "Shared cache (Redis/CDN) with explicit invalidation", reasons: [
+        "High hit ratios on shared data; serve from edge where possible (CDN for public, app cache for private).",
+        "Invalidate on the write path (event/outbox) — never wait for TTL alone on important data.",
+      ], cautions: ["Stampede protection (single-flight, soft TTL) before launch day, not after."] },
+      { id: "cdn", kind: "leaf", tone: "neutral", verdict: "CDN/edge cache with labeled freshness", reasons: [
+        "Longest-TTL data (docs, media, public pages) belongs at the edge; stale-while-revalidate hides most misses.",
+        "Label freshness in the UI where it matters — users forgive 'updated 5 min ago', not wrong data.",
+      ], cautions: ["Purge is part of the design: know exactly how to evict a wrong cached object in under a minute."] },
+    ],
+  },
+  {
+    id: "messaging-choice",
+    title: "Queue, stream, or synchronous call?",
+    kicker: "Decision guide 05",
+    intro: "The interaction model is the architecture. Answer in order; the guide converges on a topology with delivery semantics spelled out.",
+    root: "mch1",
+    entries: [
+      { id: "mch1", kind: "question", question: "Does the caller need an answer to continue (price, authorization, reservation)?", options: [
+        { label: "Yes — the result blocks the user outcome", next: "sync" },
+        { label: "No — the caller just reports a fact or delegates work", next: "mch2" },
+      ]},
+      { id: "sync", kind: "leaf", tone: "good", verdict: "Synchronous API (with timeouts, breakers, idempotency)", reasons: [
+        "Blocking outcomes deserve blocking calls — queues here only add latency and confusion.",
+        "Harden the call: deadline per hop, circuit breaker, idempotency key for the retriable ones.",
+      ], cautions: ["Two synchronous hops deep is fine; beyond that, draw the chain and cut it (cache, parallelize, or event-ify)."] },
+      { id: "mch2", kind: "question", question: "Do consumers need to REPLAY history (rebuild projections, audit, new consumers joining late)?", options: [
+        { label: "Yes — the log is the asset", next: "stream" },
+        { label: "No — each message is consumed once", next: "mch3" },
+      ]},
+      { id: "stream", kind: "leaf", tone: "good", verdict: "Partitioned stream (log) keyed by entity", reasons: [
+        "Ordering per key (same entity → same partition), retention, replay and late-joining consumers.",
+        "Events are facts named in past tense; consumers stay idempotent and dedupe by event id.",
+      ], cautions: ["Hot keys need mitigation (salting, caching); partition count is a scaling decision made upfront."] },
+      { id: "mch3", kind: "question", question: "How many consumers should receive each message?", options: [
+        { label: "Exactly one — work distribution", next: "queue" },
+        { label: "Every interested party (fan-out)", next: "pubsub" },
+      ]},
+      { id: "queue", kind: "leaf", tone: "good", verdict: "Queue with competing consumers", reasons: [
+        "Scale workers horizontally; each message processed once by any worker.",
+        "Bound the queue, shed load with 429 + Retry-After, dead-letter the poison.",
+      ], cautions: ["No ordering per key and no replay — if you need either, you wanted a stream."] },
+      { id: "pubsub", kind: "leaf", tone: "good", verdict: "Publish/subscribe topic(s) per fact family", reasons: [
+        "Producers stay decoupled from consumers; subscribers come and go by business need.",
+        "Each subscriber owns its retry, DLQ and idempotency policy.",
+      ], cautions: ["Fan-out multiplies every message by every subscriber — cost and blast radius grow with the subscriber count."] },
+    ],
+  },
+  {
+    id: "tenancy-model",
+    title: "Which multi-tenancy model?",
+    kicker: "Decision guide 06",
+    intro: "Tenancy sets your noisy-neighbor exposure, restore story and unit economics. Answer in order; the guide converges on a model with its migration path.",
+    root: "ten1",
+    entries: [
+      { id: "ten1", kind: "question", question: "Do any tenants have contractual or regulatory isolation demands (dedicated infra, residency, per-tenant encryption)?", options: [
+        { label: "Yes — some do", next: "ten2" },
+        { label: "No — all tenants are alike", next: "ten3" },
+      ]},
+      { id: "ten2", kind: "question", question: "How many tenants actually need the isolation — a handful of whales, or a whole segment?", options: [
+        { label: "A few whales (≤ ~5%)", next: "tiered" },
+        { label: "A whole segment (whole industries)", next: "cell" },
+      ]},
+      { id: "tiered", kind: "leaf", tone: "good", verdict: "Tiered: pooled default + dedicated stacks for whales", reasons: [
+        "Keep the pooled system as the product; run whale tenants on their own cells/stacks from the same artifacts.",
+        "Placement is data (a directory), not code — the pooled product stays the engineering default.",
+      ], cautions: ["Two topologies mean two upgrade paths: automation (one-command cell rollout) is the price of admission."] },
+      { id: "cell", kind: "leaf", tone: "neutral", verdict: "Cell-based: the segment runs in dedicated cells", reasons: [
+        "When isolation is the product (compliance-driven markets), cells give blast-radius and residency per group.",
+        "Cross-cell features (global search, billing) become explicitly designed services.",
+      ], cautions: ["Cells multiply pipelines — only viable with heavy automation; count the cost before promising it."] },
+      { id: "ten3", kind: "question", question: "Is tenant load predictable, or can one tenant realistically generate 10× the traffic of the rest?", options: [
+        { label: "Predictable, similar load", next: "pooled" },
+        { label: "Wildly skewed (consumer-ish, viral, whale-of-the-week)", next: "ten4" },
+      ]},
+      { id: "pooled", kind: "leaf", tone: "good", verdict: "Pooled: shared tables, tenant_id scoping, RLS enforced", reasons: [
+        "Maximum density, simplest ops, one schema to evolve — the default that is right for most B2B SaaS.",
+        "Defense in depth: data-layer RLS means a missing WHERE clause cannot leak across tenants.",
+      ], cautions: ["Prove per-tenant export/delete and restore early — the regulator question arrives before you expect it."] },
+      { id: "ten4", kind: "question", question: "Is the skew better handled by resource controls than by physical separation?", options: [
+        { label: "Yes — limits and quotas are enough", next: "pooled-plus" },
+        { label: "No — a hot tenant must not touch shared capacity", next: "tiered" },
+      ]},
+      { id: "pooled-plus", kind: "leaf", tone: "good", verdict: "Pooled + per-tenant rate limits, quotas and worker shares", reasons: [
+        "Noise control lives in admission: per-tenant rate limits, connection caps, queue priority classes.",
+        "Cheapest model that survives a whale week; upgrade to tiered only if a tenant outgrows the controls.",
+      ], cautions: ["Monitor per-tenant resource share as an SLO — silent starvation is how neighbors discover your limits."] },
+    ],
+  },
 ];

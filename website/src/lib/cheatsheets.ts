@@ -260,4 +260,162 @@ export const CHEAT_SHEETS: CheatSheet[] = [
       ]},
     ],
   },
+  {
+    id: "rag-ai-systems",
+    title: "RAG & AI systems, fast",
+    kicker: "AI-era architecture",
+    blocks: [
+      { kind: "list", heading: "The RAG pipeline in one pass", items: [
+        "Chunk by document structure (sections, tables) — chunk quality caps everything downstream.",
+        "Hybrid retrieval: dense embeddings + BM25 — vectors miss exact terms, keywords miss paraphrase.",
+        "Re-rank top-k before generation — context-window ordering is the cheap quality win.",
+        "Ground every answer with citations; verify source URLs still exist (citation validity).",
+        "Evaluate retrieval and generation SEPARATELY — wrong-chunks and wrong-answers fail differently.",
+      ]},
+      { kind: "table", heading: "Model as dependency", head: ["Concern", "Pattern", "First move"], rows: [
+        ["Provider outage / rate limit", "Gateway + circuit breaker", "Fail over to fallback model; fail fast with policy, not per-feature hacks"],
+        ["Cost regression after prompt edit", "Semantic cache + output budgets", "Cache near-duplicates; cap output length; meter per feature"],
+        ["Silent quality drop", "Golden set + eval gate", "Pin model versions; run evals in CI; rollback exists"],
+        ["Leaked content across tenants", "ACL-shaped retrieval", "Filter the candidate set at retrieval, never post-filter"],
+        ["Agent overreach", "Typed tools + budgets", "Least-privilege tool schemas; confirm irreversible steps; max steps/spend"],
+      ]},
+      { kind: "list", heading: "Prompts are deployments", items: [
+        "A prompt edit ships through the same pipeline as code: eval → gate → version → rollback.",
+        "'The provider updated the model' is not a changelog — pin versions.",
+        "Log prompts/outputs as classified data: redact PII, set retention.",
+      ]},
+    ],
+  },
+  {
+    id: "api-design",
+    title: "API design & versioning",
+    kicker: "API & contracts",
+    blocks: [
+      { kind: "table", heading: "Compatibility ladder", head: ["Change", "Safe?", "How"], rows: [
+        ["Add optional field", "Yes", "Ship it; document it"],
+        ["Add required field to requests", "No (breaking)", "New endpoint/version or make it optional with default"],
+        ["Remove/rename field", "No (breaking)", "Deprecate with Sunset header → contract-test consumers → remove after window"],
+        ["Change field meaning", "Never", "Add a new field; semantics are part of the contract"],
+        ["Add error code", "Usually", "Keep documented codes stable; add enum values with a version note"],
+      ]},
+      { kind: "list", heading: "The non-negotiables", items: [
+        "Version at URL or media type; publish sunset dates (Deprecation + Sunset headers).",
+        "Keyset (cursor) pagination over offsets for any list that grows; cap page size server-side.",
+        "Idempotency keys on every retriable write.",
+        "Consistent errors: 401 = re-authenticate, 403 = not allowed; machine-readable error bodies.",
+        "Contract tests both directions; the spec (OpenAPI/protobuf) is the single source of truth.",
+      ]},
+      { kind: "table", heading: "Rate limiting decisions", head: ["Choice", "Use when", "Watch out"], rows: [
+        ["Token bucket", "Bursty-but-honest clients", "Burst capacity is a product decision"],
+        ["Sliding window", "Strict averages, fairness", "More state per key"],
+        ["Shared counter (Redis)", "True global budgets", "Hot key + storage dependency"],
+        ["Per-instance", "Cheap, no dependency", "Admits fleet-size × intended budget"],
+      ]},
+    ],
+  },
+  {
+    id: "observability-slo",
+    title: "Observability & SLO math",
+    kicker: "Delivery & operations",
+    blocks: [
+      { kind: "table", heading: "Nines → budget (28-day window)", head: ["SLO", "Downtime/28d", "Budget discipline"], rows: [
+        ["99%", "6.7 h", "Weekly reviews catch leaks"],
+        ["99.9%", "40.3 min", "Multi-window burn alerts"],
+        ["99.95%", "20.2 min", "Canary gates mandatory"],
+        ["99.99%", "4.0 min", "Multi-region rehearsal territory"],
+      ]},
+      { kind: "list", heading: "The alerting contract", items: [
+        "Alert on symptoms (SLO burn, user-visible errors); route causes to tickets.",
+        "Fast burn: budget exhausts < 1 day (~14×); slow burn: < 5 days (~6×) — page the first, ticket the second.",
+        "Every alert has an owner, a runbook and a deprecation date.",
+        "Latency is a distribution: report p50/p95/p99, never averages alone.",
+      ]},
+      { kind: "table", heading: "Telemetry triad", head: ["Signal", "Answers", "Discipline"], rows: [
+        ["Traces", "Where did time/failure go across hops?", "Correlation ids end-to-end; deliberate sampling"],
+        ["Metrics", "Is the system healthy right now?", "RED (rate/errors/duration) per service; USE per resource"],
+        ["Logs", "What exactly happened in this request?", "Structured, keyed by trace id; payloads redacted"],
+      ]},
+    ],
+  },
+  {
+    id: "capacity-unit-cost",
+    title: "Capacity & unit cost",
+    kicker: "Resilience & scale",
+    blocks: [
+      { kind: "list", heading: "The five capacity formulas", items: [
+        "Utilization ρ = arrival rate / service capacity — keep ≤ 0.7 at peak.",
+        "Wait ≈ ρ/(1−ρ) × service time — the non-linear queueing knee.",
+        "Little's Law: L = λ × W — concurrency in flight = arrival rate × total latency.",
+        "Availability chain = product of serial uptimes; parallel redundancy raises it.",
+        "Instances = peak × growth margin / (per-instance capacity × 0.7 target).",
+      ]},
+      { kind: "table", heading: "Unit-cost hot spots", head: ["Line item", "Usual cause", "First fix"], rows: [
+        ["Egress", "Chatty APIs, cross-region calls", "Co-locate, batch, compress"],
+        ["Idle clusters", "Over-provisioned environments", "Env budgets + alarms; scale-to-zero for dev"],
+        ["GPU spend (AI)", "No semantic cache, no model tiering", "Cache near-duplicates; small model for easy queries"],
+        ["Storage growth", "No retention/downsampling", "Tier: hot → warm → cold with lifecycle rules"],
+        ["Cross-AZ traffic", "Unaware placement", "Topology-aware routing/spread"],
+      ]},
+      { kind: "list", heading: "Cost is an SLO", items: [
+        "Define the unit (per order/tenant/1k tokens) and dashboard it beside latency.",
+        "Budgets with alarms per environment — dev clusters bill like prod if allowed.",
+        "Every design doc prices its own decision: unit cost delta of the proposed change.",
+      ]},
+    ],
+  },
+  {
+    id: "resilience-patterns",
+    title: "Resilience patterns",
+    kicker: "Resilience & scale",
+    blocks: [
+      { kind: "table", heading: "The containment kit", head: ["Pattern", "Stops", "Tune with"], rows: [
+        ["Timeout + deadline", "Hanging calls piling threads", "Per-dependency deadline budget; propagate deadlines"],
+        ["Retry + backoff + jitter", "Transient blips", "Retry budget (≤ 10% of calls); idempotency first"],
+        ["Circuit breaker", "Cascading failure to a dead dependency", "Failure-rate threshold, half-open probes"],
+        ["Bulkhead", "One dependency starving the pool", "Per-dependency and per-tenant-class pools"],
+        ["Rate limiting", "Overload admission", "429 + Retry-After; per-tenant budgets"],
+        ["Load shedding", "Death by queue depth", "Bounded queues; shed least-valuable work first"],
+      ]},
+      { kind: "list", heading: "Ordering rules", items: [
+        "Idempotency before retries — always.",
+        "Bulkheads cap concurrency; breakers stop calls; together they bound blast radius.",
+        "Fail fast is useful work: serve the fallback, emit the signal that pages someone.",
+        "Chaos test with a steady-state hypothesis and abort condition — before production injection.",
+      ]},
+      { kind: "table", heading: "State containment", head: ["Choice", "Buys", "Costs"], rows: [
+        ["Region-owned keys", "No write conflicts, ever", "Cross-region latency for roaming users"],
+        ["CRDT / LWW merge", "Offline writes anywhere", "Merge semantics to explain + test"],
+        ["Synchronous replication", "Consistency across regions", "Inter-region latency on every write"],
+      ]},
+    ],
+  },
+  {
+    id: "quality-attributes",
+    title: "Quality attributes & tensions",
+    kicker: "Architecture foundations",
+    blocks: [
+      { kind: "table", heading: "Attribute → first tactic → signal", head: ["Attribute", "Tactic", "Fitness signal"], rows: [
+        ["Performance", "Latency budgets per route", "p95/p99 vs. budget in CI + RUM"],
+        ["Scalability", "Stateless + keyed partitioning", "Load-test at peak × growth"],
+        ["Availability", "Redundancy + rehearsed failover", "SLO burn rate"],
+        ["Modifiability", "Enforced module boundaries", "Boundary lint + time-to-ship"],
+        ["Testability", "Ports & adapters, pure core", "Domain tests with no I/O"],
+        ["Observability", "Traces end-to-end", "Incident triage from telemetry only"],
+        ["Deployability", "Trunk + flags + immutable artifacts", "DORA four keys"],
+        ["Cost efficiency", "Unit metric + budgets", "Cost per unit trend"],
+      ]},
+      { kind: "list", heading: "The tension pairs to name out loud", items: [
+        "Performance ↔ Modifiability: fast paths resist change — budget them to hot paths only.",
+        "Consistency ↔ Availability: the CAP choice, per data type.",
+        "Security ↔ Usability: shift friction to invisible controls.",
+        "Scalability ↔ Simplicity: queues and sharding are complexity purchases.",
+        "Cost ↔ Resilience: redundancy is idle spend until it isn't — price the risk.",
+        "Observability ↔ Privacy: log dimensions and hashes, not payloads.",
+      ]},
+      { kind: "list", heading: "Writing it down", items: [
+        "Quality scenarios: 'Under peak load (condition), checkout (stimulus) must respond p99 < 800ms (measure)' — no vague -ilities.",
+        "Every ADR names the attributes it trades against.",
+      ]},
+    ],
+  },
 ];

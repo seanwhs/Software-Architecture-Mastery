@@ -27,6 +27,8 @@ const routes = [
   "books", "tutorials", "architecture", "training", "lab", "game", "library", "tracker", "about",
   // expansion routes
   "playground", "quiz", "glossary", "cases", "cheatsheets", "decisions",
+  // v2.0 expansion routes
+  "simulations", "patterns", "antipatterns", "quality", "katas", "interview", "adr",
   // /books/:docId — chapters, appendices, workbook modules, guides (all Reader documents)
   ...contentIds("books").map((id) => `books/${id}`),
   ...contentIds("workbook").map((id) => `books/${id}`),

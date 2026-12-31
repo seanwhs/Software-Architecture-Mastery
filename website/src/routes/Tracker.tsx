@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, FileText, Printer, RotateCcw, Upload } from "lucide-react";
+import { Download, FileText, Printer, RotateCcw, Sparkles, Upload } from "lucide-react";
 import { Badge, Card, CardTeal, Progress, SectionTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import {
@@ -10,6 +10,36 @@ import {
 import { download, loadProblemBank, problemsForModule, toCsv, type Problem } from "../lib/problemBank";
 
 const MODULES = ["M1", "M2", "M3", "M4", "M5", "M6"] as const;
+
+/** XP & ranks — derived from tracker state (no schema change), honoring every signal the tracker already records. */
+const RANKS = [
+  { at: 0, name: "Reader" },
+  { at: 150, name: "Apprentice Architect" },
+  { at: 400, name: "Journeyman Architect" },
+  { at: 800, name: "Design Reviewer" },
+  { at: 1400, name: "Systems Architect" },
+  { at: 2200, name: "Master Architect" },
+];
+
+function deriveXp(state: TrackerState): { xp: number; rank: string; nextAt: number; nextName: string; streak: number } {
+  const visited = Object.keys(state.visited).length * 10;
+  const labs = Object.values(state.labs).filter((l) => l.done).length * 50;
+  const quizAttempts = Object.values(state.selfCheck);
+  const quiz = quizAttempts.reduce((s, q) => s + (q.correct > 0 ? 20 + Math.round((q.correct / Math.max(q.attempts, 1)) * 30) : 0), 0);
+  const game = state.game.scenariosPassed.length * 60;
+  const xp = visited + labs + quiz + game;
+  let idx = 0;
+  for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i]!.at) idx = i;
+  const rank = RANKS[idx]!.name;
+  const next = RANKS[Math.min(idx + 1, RANKS.length - 1)]!;
+  // streak: consecutive days ending today or yesterday with at least one visit
+  const days = new Set(Object.values(state.visited).map((iso) => iso.slice(0, 10)));
+  let streak = 0;
+  const d = new Date();
+  if (!days.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
+  while (days.has(d.toISOString().slice(0, 10))) { streak++; d.setDate(d.getDate() - 1); }
+  return { xp, rank, nextAt: next.at, nextName: next.name, streak };
+}
 
 function Quiz({ moduleId, onScore }: { moduleId: (typeof MODULES)[number]; onScore: (correct: number, total: number) => void }) {
   const [problems, setProblems] = useState<Problem[] | null>(null);
@@ -97,6 +127,8 @@ export default function Tracker() {
   const visitedCount = Object.keys(state.visited).length;
   const labsDone = Object.values(state.labs).filter((l) => l.done).length;
   const scenarios = state.game.scenariosPassed.length;
+  const xpInfo = useMemo(() => deriveXp(state), [state]);
+  const nextRankPct = xpInfo.nextAt > 0 ? Math.min(100, Math.round((xpInfo.xp / xpInfo.nextAt) * 100)) : 100;
 
   const doExport = () => download(`mastery-tracker-${new Date().toISOString().slice(0, 10)}.json`, exportTracker(state), "application/json");
   const doImport = async (file: File | undefined) => {
@@ -141,6 +173,28 @@ export default function Tracker() {
         <CardTeal><div className="text-3xl font-bold text-[color:var(--color-teal-deep)]">{labsDone}</div><p className="text-xs text-[color:var(--color-inksub)]">workbook labs ticked</p></CardTeal>
         <CardTeal><div className="text-3xl font-bold text-[color:var(--color-teal-deep)]">{scenarios}</div><p className="text-xs text-[color:var(--color-inksub)]">StackTown scenarios passed</p></CardTeal>
       </div>
+
+      <Card className="border-l-4 border-l-[color:var(--color-orange)]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color:var(--color-orange-soft)] text-[color:var(--color-orange-deep)]"><Sparkles size={20} aria-hidden="true" /></span>
+            <div>
+              <div className="font-[family-name:var(--font-heading)] text-lg font-bold text-[color:var(--color-teal-deep)]">{xpInfo.rank}</div>
+              <div className="text-xs text-[color:var(--color-inksub)]">{xpInfo.xp} XP {xpInfo.xp < xpInfo.nextAt && <>· {xpInfo.nextAt - xpInfo.xp} XP to <strong>{xpInfo.nextName}</strong></>}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="text-center">
+              <div className="font-[family-name:var(--font-num)] text-2xl font-bold text-[color:var(--color-orange-deep)]">{xpInfo.streak}</div>
+              <div className="text-[10px] uppercase tracking-wider text-[color:var(--color-inksub)]">day streak</div>
+            </div>
+            <div className="w-40">
+              <Progress value={nextRankPct} />
+              <div className="mt-1 text-right text-[10px] text-[color:var(--color-inksub)]">XP earned from reading, labs, quizzes and StackTown</div>
+            </div>
+          </div>
+        </div>
+      </Card>
 
       <section>
         <h2 className="mb-4 font-[family-name:var(--font-heading)] text-xl font-bold text-[color:var(--color-teal-deep)]">Module progress</h2>

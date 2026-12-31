@@ -52,6 +52,8 @@ export const DOCUMENT_MANIFEST: DocMeta[] = [
   { id: "fn02-latency-is-a-feature", kind: "essay", title: "Field Note 02 — Latency Is a Feature", path: "essays/fn02-latency-is-a-feature.md", order: 41 },
   { id: "fn03-postmortems-without-blame", kind: "essay", title: "Field Note 03 — Postmortems Without Blame", path: "essays/fn03-postmortems-without-blame.md", order: 42 },
   { id: "fn04-security-review-you-can-do", kind: "essay", title: "Field Note 04 — The Security Review You Can Actually Do", path: "essays/fn04-security-review-you-can-do.md", order: 43 },
+  { id: "fn05-the-amplifier-tax", kind: "essay", title: "Field Note 05 — The Amplifier Tax: Architecting for AI-Assisted Teams", path: "essays/fn05-the-amplifier-tax.md", order: 44 },
+  { id: "fn06-cost-is-architecture", kind: "essay", title: "Field Note 06 — Cost Is an Architecture Decision", path: "essays/fn06-cost-is-architecture.md", order: 45 },
 ];
 
 export const TUTORIAL_PARTS: DocMeta[] = [

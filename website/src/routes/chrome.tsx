@@ -1,4 +1,4 @@
-import { BookOpen, BookMarked, Calculator, Brain, ChevronDown, Code2, Gamepad2, GraduationCap, Home, Import, LineChart, Menu, Printer, Presentation, Scale, Search, ShieldAlert, X, Network } from "lucide-react";
+import { BookOpen, BookMarked, Brain, Bug, Calculator, ChevronDown, Code2, FilePen, Gamepad2, Gauge, GraduationCap, Home, Import, LineChart, Menu, MessageSquare, Printer, Presentation, Scale, Search, Shapes, ShieldAlert, Spline, Swords, X, Network } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "../lib/utils";
@@ -9,22 +9,29 @@ type NavItem = { to: string; label: string; icon: typeof Home; desc?: string };
 const LEARN: NavItem[] = [
   { to: "/books", label: "Books", icon: BookOpen, desc: "Main book, workbook, guides + field notes" },
   { to: "/tutorials", label: "Tutorials", icon: Code2, desc: "Build TaskFlow step by step, Parts 00–10" },
-  { to: "/architecture", label: "Field guide", icon: Network, desc: "36 architecture topics with 4-language code" },
-  { to: "/glossary", label: "Glossary", icon: BookMarked, desc: "106 terms with flashcard study mode" },
+  { to: "/architecture", label: "Field guide", icon: Network, desc: "60 architecture topics with 4-language code" },
+  { to: "/glossary", label: "Glossary", icon: BookMarked, desc: "180 terms with flashcard study mode" },
+  { to: "/quality", label: "Quality attributes", icon: Gauge, desc: "The -ilities: tactics, signals, tension web" },
   { to: "/training", label: "Training", icon: GraduationCap, desc: "Slide deck, trainer & student guides" },
 ];
 
 const PRACTICE: NavItem[] = [
   { to: "/lab", label: "Live app", icon: Presentation, desc: "TaskFlow embedded, sandbox & reset controls" },
   { to: "/game", label: "StackTown", icon: Gamepad2, desc: "3D capacity-planning simulator" },
+  { to: "/simulations", label: "Systems lab", icon: Spline, desc: "6 live sims: hash rings, breakers, LRU, CAP" },
   { to: "/quiz", label: "Quiz arena", icon: Brain, desc: "Timed rounds, streaks, explanations" },
   { to: "/playground", label: "Toolbox", icon: Calculator, desc: "Availability, queueing, cache, sharding math" },
-  { to: "/decisions", label: "Decision guides", icon: Scale, desc: "Interactive architecture trade-off trees" },
-  { to: "/cases", label: "Case studies", icon: ShieldAlert, desc: "Eight outages to diagnose before revealing" },
+  { to: "/decisions", label: "Decision guides", icon: Scale, desc: "Six interactive architecture trade-off trees" },
+  { to: "/katas", label: "Architecture katas", icon: Swords, desc: "8 timed scenarios with rubric self-scoring" },
+  { to: "/interview", label: "Design drills", icon: MessageSquare, desc: "System-design interview trainer" },
+  { to: "/cases", label: "Case studies", icon: ShieldAlert, desc: "14 outages to diagnose before revealing" },
 ];
 
 const REFERENCE: NavItem[] = [
-  { to: "/cheatsheets", label: "Cheat sheets", icon: Printer, desc: "10 printable quick references" },
+  { to: "/patterns", label: "Pattern atlas", icon: Shapes, desc: "50 patterns mapped with neighborhoods" },
+  { to: "/antipatterns", label: "Antipatterns", icon: Bug, desc: "24 named failure modes + remedies" },
+  { to: "/cheatsheets", label: "Cheat sheets", icon: Printer, desc: "17 printable quick references" },
+  { to: "/adr", label: "ADR workshop", icon: FilePen, desc: "Build & export Architecture Decision Records" },
   { to: "/library", label: "Library", icon: Import, desc: "Your imported documents, stored locally" },
   { to: "/tracker", label: "Tracker", icon: LineChart, desc: "Mastery progress, exports, worksheets" },
 ];

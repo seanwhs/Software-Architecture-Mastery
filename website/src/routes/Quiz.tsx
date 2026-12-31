@@ -9,7 +9,7 @@ import { cn } from "../lib/utils";
 type Question = QuizQuestion & { source: "arena" | "course" };
 
 const CATEGORIES: Array<QuizCategory | "All" | "Course bank"> = [
-  "All", "Principles", "Patterns", "Distributed systems", "Data", "Delivery & ops", "Security", "Course bank",
+  "All", "Principles", "Patterns", "Distributed systems", "Data", "Delivery & ops", "Security", "AI-era systems", "API & contracts", "Course bank",
 ];
 
 const ARENA_KEY = "archmastery.arena.v1";
