@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { HelpCircle, Sparkles, Trash2 } from "lucide-react";
 import { Badge, Card, SectionTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { GameScene } from "../game/GameScene";
@@ -15,6 +15,23 @@ function Meters({ label, value, target, unit, good }: { label: string; value: st
     </div>
   );
 }
+
+/** One passing town per scenario — the same layouts asserted by checks/check-simulation.mjs. */
+const EXAMPLES: Record<string, NodeKind[]> = {
+  "launch-day": ["gateway", "gateway", "service", "service", "queue", "database"],
+  "report-rush": ["gateway", "gateway", "service", "service", "cache", "database"],
+  "region-outage": ["gateway", "gateway", "service", "service", "database", "replica", "cdn"],
+};
+
+const BLOCK_GUIDE: Array<[NodeKind, string]> = [
+  ["gateway", "Front door. The request path needs one (a second buys +0.3 % availability and splits queueing)."],
+  ["service", "Does the work. Two or more = +0.3 % availability; each extra also cuts processing time."],
+  ["database", "The store. Required — no path passes without gateway + service + database."],
+  ["cache", "Serves hot reads so the origin rests. Mandatory for Report Rush; big latency win."],
+  ["queue", "Absorbs write/read spikes. Launch Day punishes its absence with +20 ms."],
+  ["cdn", "Static assets at the edge: 15 ms off the path for 1 point — the cheapest block."],
+  ["replica", "Standby copy for reads. +0.35 % availability; the only answer to Region Outage."],
+];
 
 export default function Game() {
   const [scenario, setScenario] = useState<Scenario>(SCENARIOS[0]!);
@@ -37,6 +54,9 @@ export default function Game() {
   };
   const remove = (id: string) => setPlacements((prev) => prev.filter((p) => p.id !== id));
   const reset = () => { setPlacements([]); recordedRef.current = ""; };
+  const placeTown = (kinds: NodeKind[]) => {
+    setPlacements(kinds.map((kind, i) => ({ id: `ex${i}-${Date.now() % 100000}`, kind, col: i % 5, row: Math.floor(i / 5) })));
+  };
   const switchScenario = (s: Scenario) => { setScenario(s); setPlacements([]); recordedRef.current = ""; };
 
   return (
@@ -44,7 +64,7 @@ export default function Game() {
       <SectionTitle
         kicker="3D simulation"
         title="StackTown — capacity planning as a city builder"
-        sub="Place infrastructure blocks on the grid to meet the scenario's service-level objectives within budget. Click a placed block to remove it again. Scoring uses documented illustrative formulas (deterministic — same placements, same score)."
+        sub="Place infrastructure blocks on the grid to meet the scenario's service-level objectives within budget. Scoring is deterministic (same placements ⇒ same score). New here? Read How to play below, or press ‘Try a passing town’ to watch a worked answer — then clear it and design your own."
       />
 
       <Card className="flex flex-wrap items-center gap-2 p-4">
@@ -65,8 +85,33 @@ export default function Game() {
           </button>
         ))}
         <span className="mx-1 h-5 w-px bg-[color:var(--color-line)]" aria-hidden="true" />
-        <Button variant="outline" size="sm" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> Reset town</Button>
-        <Button variant="outline" size="sm" onClick={reset}><Trash2 size={14} aria-hidden="true" /> Clear blocks</Button>
+        <Button variant="outline" size="sm" onClick={() => placeTown(EXAMPLES[scenario.id] ?? [])}>
+          <Sparkles size={14} aria-hidden="true" /> Try a passing town
+        </Button>
+        <Button variant="outline" size="sm" onClick={reset}>
+          <Trash2 size={14} aria-hidden="true" /> Clear blocks
+        </Button>
+      </Card>
+
+      <Card className="p-5">
+        <div className="flex items-center gap-2">
+          <HelpCircle size={17} className="text-[color:var(--color-teal)]" aria-hidden="true" />
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[color:var(--color-inksub)]">How to play</h2>
+        </div>
+        <ol className="mt-3 grid gap-2 text-xs leading-relaxed text-[color:var(--color-inksub)] sm:grid-cols-2 lg:grid-cols-4">
+          <li><span className="font-[family-name:var(--font-num)] font-bold text-[color:var(--color-teal)]">1.</span> <b className="text-[color:var(--color-ink)]">Pick a scenario</b> (buttons above the map). It sets your budget and two targets: p95 latency and availability.</li>
+          <li><span className="font-[family-name:var(--font-num)] font-bold text-[color:var(--color-teal)]">2.</span> <b className="text-[color:var(--color-ink)]">Choose a block</b> from the palette (right column), then <b className="text-[color:var(--color-ink)]">click an empty tile</b> in the 3D town to build it. Every block costs points; overspending the budget fails instantly.</li>
+          <li><span className="font-[family-name:var(--font-num)] font-bold text-[color:var(--color-teal)]">3.</span> <b className="text-[color:var(--color-ink)]">Drag to orbit, scroll to zoom; click a placed block</b> to demolish it. The four meters update live with every change.</li>
+          <li><span className="font-[family-name:var(--font-num)] font-bold text-[color:var(--color-teal)]">4.</span> <b className="text-[color:var(--color-ink)]">PASS</b> appears when you hit both targets inside budget — the scenario is then logged to your mastery tracker. “Reviewer notes” explain every miss; iterate until the panel approves.</li>
+        </ol>
+        <div className="mt-4 grid gap-1.5 border-t border-[color:var(--color-line)] pt-3 text-xs leading-relaxed text-[color:var(--color-inksub)] sm:grid-cols-2">
+          {BLOCK_GUIDE.map(([k, hint]) => (
+            <div key={k} className="flex items-start gap-2">
+              <span aria-hidden="true" className="mt-0.5 h-3 w-3 shrink-0 rounded-sm" style={{ background: NODE_META[k].color }} />
+              <p><b className="text-[color:var(--color-ink)]">{NODE_META[k].label} ({NODE_META[k].cost}p)</b> — {hint}</p>
+            </div>
+          ))}
+        </div>
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
