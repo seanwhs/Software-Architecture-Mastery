@@ -36,7 +36,12 @@ cpSync(join(repo, "assets", "diagrams"), join(pub, "art", "diagrams"), { recursi
 cpSync(join(repo, "assets", "cartoons"), join(pub, "art", "cartoons"), { recursive: true });
 cpSync(join(repo, "content", "problem-bank.json"), join(pub, "data", "problem-bank.json"));
 
-for (const pdf of ["books/main-book.pdf", "books/companion-workbook.pdf", "training/slide-deck.pdf", "training/trainer-guide.pdf", "training/student-guide.pdf"]) {
+for (const pdf of [
+  "books/main-book.pdf", "books/companion-workbook.pdf",
+  "books/book-update-supplement.pdf", "books/workbook-update-supplement.pdf",
+  "training/slide-deck.pdf", "training/trainer-guide.pdf", "training/student-guide.pdf",
+  "training/trainer-guide-update.pdf", "training/student-guide-update.pdf", "training/tutorial-track-update.pdf",
+]) {
   const src = join(repo, pdf);
   if (existsSync(src)) cpSync(src, join(pub, "downloads", pdf.split("/").pop() ?? "download.pdf"));
 }

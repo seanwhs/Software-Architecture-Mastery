@@ -10,9 +10,9 @@
 
 | Directory | Contents |
 | --- | --- |
-| `books/` | **Main Book** (10 chapters + glossary, source map, data dictionary appendices) and **Companion Workbook** (12 labs, worksheets, complete worked answer keys) — each as `.docx` + `.pdf` |
-| `tutorials/` | Parts 00–06: scaffold → domain ring → application ring → adapters & mock server → UI & portal embed → governance & deployment. Every step follows **Target → Concept → Implementation → Verification** |
-| `training/` | **Slide deck** (42 slides, speaker notes on every slide) `.pptx` + `.pdf`, plus **Trainer Guide** and **Student Guide** (`.docx` + `.pdf`) |
+| `books/` | **Main Book** (13 chapters + glossary, source map, data dictionary appendices — Chapters 11–13 are the Architecture Field Guide extension) and **Companion Workbook** (Modules 1–9, 21 labs, worksheets, complete worked answer keys) — each as `.docx` + `.pdf`, plus clearly labelled update-supplement `.docx`/`.pdf` files from the curriculum alignment bundle |
+| `tutorials/` | Parts 00–06 (TaskFlow spine): scaffold → domain ring → application ring → adapters & mock server → UI & portal embed → governance & deployment, plus the Field-Guide **extension Parts 07–10** (design principles & Strategy, event contracts & idempotency, CQRS & service boundaries, Twelve-Factor & resilience) with examples in Python, JavaScript, C++ and Java. Every step follows **Target → Concept → Implementation → Verification** |
+| `training/` | **Slide deck** (42 slides, speaker notes on every slide) `.pptx` + `.pdf`, plus **Trainer Guide** (Parts 1–8 incl. the extension facilitation block) and **Student Guide** (Parts 1–7 incl. the extension sequence) (`.docx` + `.pdf`), and the clearly labelled guide/tutorial track update documents |
 | `app/` | **TaskFlow** — the reference application: a hexagonal TypeScript task manager with a pure domain ring, six use cases over four ports, three swappable persistence adapters, an in-page mock server, 48 tests, and a boundaries lint config that enforces the architecture |
 | `website/` | The **portal**: online reader (books + workbook + guides + tutorials, search, rigor toggles, syntax highlighting), the embedded live app with reset/sandbox controls, the StackTown 3D simulator, a dynamic content library (IndexedDB), and the mastery tracker (localStorage) with JSON/CSV problem-bank export and printable worksheets |
 | `checks/` | Eight runnable verification scripts with explicit pass conditions (license audit, artifact audit, bundle budget, offline fallback, tracker round-trip, ARIA heuristics, embedded-app smoke, simulation fixtures) |
@@ -92,6 +92,7 @@ npx serve dist -s
 - **6-week cohort** — two 3-hour sessions per week; timetable in the Trainer Guide, session notes in the Student Guide, graded labs in the Workbook, capstone defence under the 10-line rubric.
 - **2-day intensive** — the compressed run of show is mapped in the Trainer Guide (Part 1, Format B).
 - **Self-paced** — read the book, follow the tutorials, tick labs in the portal's tracker (everything is local; export your progress any time).
+- **Field-Guide extension (Blocks A–C)** — Book Ch. 11–13 → Workbook Modules 7–9 → Tutorial Parts 07–10, aligned to the `/architecture` route; study sequence in Student Guide Part 6, facilitation plan in Trainer Guide Part 8.
 
 ## The Four-Question Framework
 
@@ -118,3 +119,5 @@ The curriculum was grounded in public FOSS reference repositories provided with 
 The website includes an interactive **Architecture** route (`/architecture`) covering KISS, YAGNI, SOLID, design patterns, the Twelve-Factor App, event-driven architecture, CQRS, microservices, cloud-native design, DDD and resilience. Each topic includes trade-offs and examples in Python, JavaScript, C++ and Java. Animated step-through diagrams explain event flows, CQRS, service collaboration and cloud-native delivery.
 
 The site remains a static Vite build and is compatible with the existing GitHub Pages workflow. No server-side runtime or external API is required for the new guide.
+
+Learning materials are now aligned with the field guide: the main book carries **Chapters 11–13** (principles/patterns, events/CQRS/bounded contexts, Twelve-Factor/cloud-native/resilience), the workbook **Modules 7–9** with worked answer keys, the student/trainer guides the **extension blocks** (Student Part 6, Trainer Part 8), and the tutorial series the **extension Parts 07–10** with Python, JavaScript, C++ and Java examples. The original six-module TaskFlow course is untouched; printable update-supplement documents ship in `books/` and `training/` for cohorts still on the prior edition.

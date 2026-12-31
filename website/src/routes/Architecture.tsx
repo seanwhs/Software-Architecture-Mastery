@@ -20,13 +20,14 @@ const topics: Topic[] = [
 const langs: Lang[] = ["Python", "JavaScript", "C++", "Java"];
 const groups = ["All", ...Array.from(new Set(topics.map(t => t.group)))];
 
-function MotionDiagram({ kind }: { kind: string }) {
+function MotionDiagram({ kind }: { kind?: string }) {
  const [step,setStep] = useState(0);
  const flows: Record<string,string[]> = {
   "event-driven":["Order API","Event broker","Inventory","Email"], cqrs:["Command","Write model","Event log","Read projection"], microservices:["Web client","Order service","Payment service","Inventory service"], "cloud-native":["Source + tests","Build image","Deploy safely","Observe + recover"],
  };
- const labels = flows[kind] ?? ["Client","Domain policy","Port / interface","Adapter"];
- return <div className="rounded-2xl border border-[color:var(--color-line)] bg-[#172b35] p-4 text-white" aria-label={`${kind} animated architecture diagram`}>
+ const key = kind ?? "";
+ const labels: string[] = flows[key] ?? ["Client","Domain policy","Port / interface","Adapter"];
+ return <div className="rounded-2xl border border-[color:var(--color-line)] bg-[#172b35] p-4 text-white" aria-label={`${key} animated architecture diagram`}>
   <div className="mb-3 flex items-center justify-between text-xs text-slate-300"><span className="font-semibold tracking-wider">LIVE SYSTEM FLOW</span><span>STEP {step+1} / {labels.length}</span></div>
   <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-center gap-1 sm:gap-2">
    {labels.map((label,i)=><div key={label} className="contents"><div className={`min-w-0 rounded-xl border p-2 text-center text-[10px] transition-all duration-500 sm:p-3 sm:text-xs ${step===i?"border-teal-300 bg-teal-400/25 shadow-[0_0_24px_#2dd4bf55] scale-105":"border-slate-500 bg-slate-700/70"}`}><div className="mb-1 text-base">{["◉","▦","◇","▣"][i]}</div><span>{label}</span></div>{i<3&&<div className={`h-0.5 w-full ${step>i?"bg-teal-300":"bg-slate-600"}`}><div className="h-full bg-teal-200 motion-pulse" /></div>}</div>)}

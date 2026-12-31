@@ -106,3 +106,68 @@ Learners follow tutorials → book → workbook in order; the portal's mastery t
 [ ] 1 day: load the deck; verify speaker notes render; check the portal URL for the room
 [ ] Session 0 of each day: mastery tracker demo (export/import) as the icebreaker
 ```
+
+## Part 8 — Architecture Field Guide Extension (Facilitation Update)
+
+This block adds three teachable extensions to the six-module delivery plan. It does **not** replace the original session plan, labs, capstone rubric, or run of show — it layers onto them, aligned to the portal's `/architecture` field guide.
+
+### Integration map
+
+| Existing course area | Add this extension |
+| --- | --- |
+| Module 1 — Principles | Book Ch. 11 · Workbook Module 7 · Tutorial Part 07 |
+| Module 3 — Domain and application | Book Ch. 12.2–12.3 |
+| Module 4 — System design | Book Ch. 12.1 · Module 8 · Tutorial Part 08 |
+| Module 5 — Governance | Book Ch. 13 · Module 9 · Tutorial Parts 09–10 |
+| Module 6 — Capstone | Demonstrate one event flow, one resilience behavior, and a deployment decision |
+
+### Facilitation plan
+
+| Block | Suggested time | Core material | Learner evidence |
+| --- | ---: | --- | --- |
+| A — Design judgement | 90 min | KISS/YAGNI/SOLID and pattern selection | Module 7 decision note |
+| B — Distributed systems | 120 min | Events, idempotency, CQRS, service boundaries | Event schema and consumer |
+| C — Cloud operations | 120 min | Twelve-Factor, cloud-native delivery, resilience | Audit and failure policy |
+
+Scheduling: for a 6-week cohort, distribute these as short extensions after Modules 1, 3/4, and 5. For a two-day intensive, use them as optional advanced labs or replace equivalent ungraded discussion time. For self-paced learners, place them after the corresponding book chapters.
+
+### Facilitation cues
+
+**Block A — Design judgement.** Ask learners to remove speculative abstractions from a one-format exporter (Lab 7.1). Then introduce a second *real* format and ask what changed. Emphasize that YAGNI does not remove security, accessibility, or operational requirements. In the pattern exercise, require learners to name both the force and the cost before the pattern name counts.
+
+**Block B — Distributed systems.** Draw the event path from producer through broker to two consumers. Ask what happens if delivery is duplicated, delayed, reordered, or replayed. Demonstrate the crash window between an external side effect and inbox persistence (Lab 8.2). Explain that CQRS does not require event sourcing and that projections create observable freshness behavior the UI must surface.
+
+**Block C — Cloud-native operations.** Have teams audit one service against the Twelve Factors using evidence, not labels (Lab 9.1). Inject a slow dependency and ask learners to set a deadline, retry budget, and fallback (Lab 9.2). Make clear that retries can amplify load and that Kubernetes is not synonymous with cloud-native architecture.
+
+### Extension assessment
+
+Score each extension block on:
+
+- **Reasoning (0–2):** names the quality attribute and trade-off.
+- **Correctness (0–2):** contract and failure behavior are technically coherent.
+- **Evidence (0–2):** includes a test, metric, policy, or reproducible experiment.
+- **Proportionality (0–2):** avoids unnecessary architecture and operational ceremony.
+
+Suggested pass: 6/8. Do not reward a pattern name without a justified design force.
+
+### Misconceptions to surface (extension rows)
+
+| Claim | Correction |
+| --- | --- |
+| "YAGNI means ignore future risk." | Known security, privacy, accessibility, and resilience requirements remain mandatory. |
+| "SOLID means interface for every class." | Apply at meaningful change and substitution seams. |
+| "Events guarantee exactly-once processing." | Delivery and side-effect semantics require idempotency and coordination. |
+| "CQRS is event sourcing." | They are separate choices; CQRS can use ordinary persistence. |
+| "Microservices are always more scalable." | They add network, operations, and data-consistency costs. |
+| "Cloud-native means Kubernetes." | It is an operating model; choose the simplest adequate platform. |
+| "Retries make systems resilient." | Unbounded retries can turn partial failure into overload. |
+
+### Trainer preparation (extension)
+
+```text
+[ ] Read Book Ch. 11–13 and run Workbook Modules 7–9 yourself
+[ ] Prepare one example of a justified abstraction and one of over-engineering
+[ ] Prepare a duplicate-event exercise and a dependency-timeout exercise
+[ ] Ensure learners can run the four-language examples, or clearly label pseudocode and missing production concerns
+[ ] Keep the existing TaskFlow capstone scope intact: ask for one defensible architecture proof, not feature accumulation
+```

@@ -86,6 +86,42 @@ The full plan is in the workbook (Module 6); the commitments worth calendaring n
 
 Keep the repository: the embedded TaskFlow, StackTown simulator, problem bank and the checks battery remain useful after the course — they are yours to fork under the repository licenses.
 
-## Part 6 — About the Author and Course Credits
+## Part 6 — Architecture Field Guide Extension (Chapters 11–13 · Modules 7–9 · Parts 07–10)
+
+This extension grows the six-module course with the material on the portal's `/architecture` field guide: design principles and patterns, distributed systems, and cloud-native delivery. Keep everything above — the setup checklist, the tracker, the capstone rules, the 30-60-90 plan — and add these blocks around it.
+
+**New learning outcomes.** By the end of the extension you should be able to:
+
+- Apply KISS, YAGNI and SOLID as trade-off heuristics rather than dogma.
+- Select Strategy, Adapter, Factory, Observer, Decorator or Repository only when the design force warrants it.
+- Design versioned events and idempotent consumers.
+- Explain CQRS and distinguish it from event sourcing.
+- Identify bounded contexts and decide when a modular monolith should remain a monolith.
+- Audit Twelve-Factor practices and design timeouts, retries, circuit breakers, bulkheads and graceful degradation.
+- Provide examples in Python, JavaScript, C++ or Java, in addition to the TaskFlow TypeScript implementation.
+
+**Suggested extension sequence.**
+
+| Study block | Read | Practice | Evidence |
+| --- | --- | --- | --- |
+| A — Design judgement | Book Ch. 11 | Workbook Module 7 | Pattern-fit decision note |
+| B — Distributed systems | Book Ch. 12 | Workbook Module 8 | Event schema + idempotent consumer |
+| C — Operations | Book Ch. 13 | Workbook Module 9 | Twelve-Factor audit + failure policy |
+
+Self-paced learners: place the tutorials directly after the corresponding block — Part 07 with Block A, Part 08 with Block B, Parts 09 and 10 with Block B/C respectively.
+
+**Language choice.** Use the language you know best for the first implementation, then compare the same contract in one additional language (the field guide shows every topic in four). Focus on behavior and contract compatibility, not syntax translation. The examples are illustrative: add validation, persistence, error handling and tests before production use.
+
+**Updated self-check.** You are ready to move on when you can explain:
+
+1. Why a simpler design is preferable today, and what evidence would change your mind.
+2. How a duplicate event is handled safely.
+3. What consistency delay a CQRS projection introduces.
+4. Why a bounded context is not automatically a microservice.
+5. What happens when a downstream dependency times out during peak load.
+
+**Capstone extension.** Add one architecture-focused proof to your existing capstone: an ADR explaining a pattern or service-boundary decision; an event contract with an idempotent consumer; or a resilience policy with a failure-injection test. Do not add all three merely to increase feature count — choose one that demonstrates a real quality attribute and defend the operational cost.
+
+## Part 7 — About the Author and Course Credits
 
 Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified Technical Trainer based in Singapore. He works at the intersection of agentic AI engineering and cybersecurity operations, designing secure, AI-augmented systems for high-stakes environments. Through training in Singapore and regulated industries, he helps engineers and technical leaders move from experimental AI pilots to resilient production systems. This course is a **Draft Edition** — content is complete and reviewed, and feedback from every cohort feeds the next revision. Source materials and further reading are catalogued in Appendix B of the main book.

@@ -16,8 +16,8 @@ const MODULES = [
 ];
 
 const QUICK_LINKS = [
-  { to: "/books", icon: BookOpen, title: "Read the book", desc: "10 chapters + 3 appendices, searchable, with rigor toggles" },
-  { to: "/tutorials", icon: Code2, title: "Build TaskFlow", desc: "Parts 00–06, every step verified against the shipped app" },
+  { to: "/books", icon: BookOpen, title: "Read the book", desc: "13 chapters + 3 appendices, searchable, with rigor toggles" },
+  { to: "/tutorials", icon: Code2, title: "Build TaskFlow", desc: "Parts 00–06 verified against the shipped app, plus extension Parts 07–10" },
   { to: "/architecture", icon: Network, title: "Architecture field guide", desc: "KISS, YAGNI, SOLID, patterns, 12-Factor, CQRS, events and cloud-native design" },
   { to: "/lab", icon: Presentation, title: "Run the live app", desc: "TaskFlow embedded in client-side sandbox mode" },
   { to: "/game", icon: Gamepad2, title: "Play StackTown", desc: "3D capacity-planning simulator with SLO scoring" },

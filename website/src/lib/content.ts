@@ -30,9 +30,12 @@ export const DOCUMENT_MANIFEST: DocMeta[] = [
   { id: "ch08", kind: "book", title: "Ch 8 — The TaskFlow Reference App", path: "books/ch08.md", module: "M6", order: 8 },
   { id: "ch09", kind: "book", title: "Ch 9 — Architecture in the Age of AI", path: "books/ch09.md", module: "M6", order: 9 },
   { id: "ch10", kind: "book", title: "Ch 10 — Capstone: Design, Build, Defend", path: "books/ch10.md", module: "M6", order: 10 },
-  { id: "appendix-a", kind: "book", title: "Appendix A — Glossary", path: "books/appendix-a.md", order: 11 },
-  { id: "appendix-b", kind: "book", title: "Appendix B — Sources & Further Reading", path: "books/appendix-b.md", order: 12 },
-  { id: "appendix-c", kind: "book", title: "Appendix C — TaskFlow Data Dictionary", path: "books/appendix-c.md", order: 13 },
+  { id: "ch11", kind: "book", title: "Ch 11 — Pragmatic Design Principles and Patterns", path: "books/ch11.md", module: "M1", order: 11 },
+  { id: "ch12", kind: "book", title: "Ch 12 — Distributed Systems: Events, CQRS, Boundaries", path: "books/ch12.md", module: "M4", order: 12 },
+  { id: "ch13", kind: "book", title: "Ch 13 — Cloud-Native Delivery and Resilience", path: "books/ch13.md", module: "M5", order: 13 },
+  { id: "appendix-a", kind: "book", title: "Appendix A — Glossary", path: "books/appendix-a.md", order: 14 },
+  { id: "appendix-b", kind: "book", title: "Appendix B — Sources & Further Reading", path: "books/appendix-b.md", order: 15 },
+  { id: "appendix-c", kind: "book", title: "Appendix C — TaskFlow Data Dictionary", path: "books/appendix-c.md", order: 16 },
   { id: "wb00", kind: "workbook", title: "Workbook — Orientation", path: "workbook/wb00.md", order: 20 },
   { id: "wb-m1", kind: "workbook", title: "Module 1 Labs — Principles & Coupling", path: "workbook/wb-m1.md", module: "M1", order: 21 },
   { id: "wb-m2", kind: "workbook", title: "Module 2 Labs — Composition & Boundaries", path: "workbook/wb-m2.md", module: "M2", order: 22 },
@@ -40,6 +43,9 @@ export const DOCUMENT_MANIFEST: DocMeta[] = [
   { id: "wb-m4", kind: "workbook", title: "Module 4 Labs — Scaling & Caching", path: "workbook/wb-m4.md", module: "M4", order: 24 },
   { id: "wb-m5", kind: "workbook", title: "Module 5 Labs — Governance", path: "workbook/wb-m5.md", module: "M5", order: 25 },
   { id: "wb-m6", kind: "workbook", title: "Module 6 — Capstone & Rubric", path: "workbook/wb-m6.md", module: "M6", order: 26 },
+  { id: "wb-m7", kind: "workbook", title: "Module 7 Labs (Extension) — Principles & Patterns", path: "workbook/wb-m7.md", module: "M1", order: 27 },
+  { id: "wb-m8", kind: "workbook", title: "Module 8 Labs (Extension) — Events & CQRS", path: "workbook/wb-m8.md", module: "M4", order: 28 },
+  { id: "wb-m9", kind: "workbook", title: "Module 9 Labs (Extension) — Ops & Resilience", path: "workbook/wb-m9.md", module: "M5", order: 29 },
   { id: "student-guide", kind: "guide", title: "Student Guide", path: "guides/student-guide.md", order: 30 },
   { id: "trainer-guide", kind: "guide", title: "Trainer Guide (facilitator copy)", path: "guides/trainer-guide.md", order: 31 },
 ];
@@ -52,6 +58,10 @@ export const TUTORIAL_PARTS: DocMeta[] = [
   { id: "part-04-adapters", kind: "tutorial", title: "Part 04 — Adapters & Mock Server", path: "tutorials/part-04-adapters.md", module: "M3", order: 4 },
   { id: "part-05-ui-and-embed", kind: "tutorial", title: "Part 05 — UI, Composition & Embed", path: "tutorials/part-05-ui-and-embed.md", module: "M6", order: 5 },
   { id: "part-06-governance-deployment", kind: "tutorial", title: "Part 06 — Governance & Deployment", path: "tutorials/part-06-governance-deployment.md", module: "M5", order: 6 },
+  { id: "part-07-extension-design-principles-strategy", kind: "tutorial", title: "Part 07 (Extension) — Design Principles & Strategy", path: "tutorials/part-07-extension-design-principles-strategy.md", module: "M1", order: 7 },
+  { id: "part-08-extension-event-contracts-idempotency", kind: "tutorial", title: "Part 08 (Extension) — Event Contracts & Idempotency", path: "tutorials/part-08-extension-event-contracts-idempotency.md", module: "M4", order: 8 },
+  { id: "part-09-extension-cqrs-service-boundaries", kind: "tutorial", title: "Part 09 (Extension) — CQRS & Service Boundaries", path: "tutorials/part-09-extension-cqrs-service-boundaries.md", module: "M3", order: 9 },
+  { id: "part-10-extension-twelve-factor-cloud-native-resilience", kind: "tutorial", title: "Part 10 (Extension) — Twelve-Factor & Resilience", path: "tutorials/part-10-extension-twelve-factor-cloud-native-resilience.md", module: "M5", order: 10 },
 ];
 
 const cache = new Map<string, string>();

@@ -56,6 +56,12 @@ You are comfortable reading TypeScript (or a comparable typed language) and runn
 | 04 | Adapters: memory, localStorage, REST + mock server, mappers | Ch. 5.7, 8.3–8.5 |
 | 05 | UI shell, composition root, iframe protocol, build | Ch. 4, 8.4–8.6 |
 | 06 | Governance (boundaries lint), GitHub Pages deployment, checks | Ch. 7, 9 |
+| 07 | *Extension:* design principles + Strategy contract tests (Python, JavaScript, C++, Java) | Ch. 11 |
+| 08 | *Extension:* event envelope, outbox, idempotent consumer | Ch. 12.1, 12.4 |
+| 09 | *Extension:* CQRS handlers, projections, bounded-context map | Ch. 12.2–12.3 |
+| 10 | *Extension:* Twelve-Factor audit, deadlines, retry budget, fallback | Ch. 13 |
+
+Parts 00–06 are the implementation spine: they end with the shipped TaskFlow app. Parts 07–10 are the Architecture Field Guide extension — deliberate, language-agnostic design reps that align the written curriculum with the portal's interactive guide. Nothing in the extension replaces the spine; the capstone still ships TaskFlow.
 
 Every implementation step follows the same four beats:
 

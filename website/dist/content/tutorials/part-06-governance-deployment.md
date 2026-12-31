@@ -1,6 +1,6 @@
 # Part 06 — Governance, GitHub Pages Deployment, and the Checks Battery
 
-> **Status:** Completed — Parts 00–05 (series complete) | **Active:** Part 06 | **Next:** Capstone (workbook Module 6)
+> **Status:** Completed — Parts 00–05 (TaskFlow spine complete) | **Active:** Part 06 | **Next:** Capstone (workbook Module 6), then the extension track — Part 07 (Book Ch. 11)
 > **Prerequisites:** Part 05 build green · **Reading time:** 15 min · **Hands-on time:** 45 min
 
 ## The Target
