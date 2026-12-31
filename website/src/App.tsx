@@ -10,6 +10,7 @@ import Game from "./routes/Game";
 import Library from "./routes/Library";
 import Tracker from "./routes/Tracker";
 import About from "./routes/About";
+import Architecture from "./routes/Architecture";
 import { markVisited } from "./lib/tracker";
 
 function RouteEffects() {
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/books/:docId?" element={<Reader />} />
           <Route path="/tutorials/:partId?" element={<Tutorials />} />
+          <Route path="/architecture" element={<Architecture />} />
           <Route path="/training" element={<Training />} />
           <Route path="/lab" element={<Lab />} />
           <Route path="/game" element={<Game />} />

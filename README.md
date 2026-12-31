@@ -111,3 +111,10 @@ The curriculum was grounded in public FOSS reference repositories provided with 
 
 - **Code** (`app/`, `website/`, `checks/`, tooling): **MIT** — see `LICENSE`.
 - **Text, books, guides, deck text, diagrams, cartoons**: **CC BY-SA 4.0**.
+
+
+## Expanded architecture field guide
+
+The website includes an interactive **Architecture** route (`/architecture`) covering KISS, YAGNI, SOLID, design patterns, the Twelve-Factor App, event-driven architecture, CQRS, microservices, cloud-native design, DDD and resilience. Each topic includes trade-offs and examples in Python, JavaScript, C++ and Java. Animated step-through diagrams explain event flows, CQRS, service collaboration and cloud-native delivery.
+
+The site remains a static Vite build and is compatible with the existing GitHub Pages workflow. No server-side runtime or external API is required for the new guide.

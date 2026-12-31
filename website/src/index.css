@@ -82,3 +82,8 @@ mark.search-hit { background: #ffe9a8; border-radius: 3px; padding: 0 2px; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #c9d4d0; border-radius: 6px; }
+
+/* Architecture guide: restrained motion, with a reduced-motion fallback. */
+@keyframes flowPulse { 0% { transform: translateX(-100%); opacity: .2; } 50% { opacity: 1; } 100% { transform: translateX(220%); opacity: .2; } }
+.motion-pulse { width: 35%; animation: flowPulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .motion-pulse { animation: none; } html { scroll-behavior: auto; } }

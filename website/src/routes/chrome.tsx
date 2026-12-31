@@ -1,4 +1,4 @@
-import { BookOpen, Code2, Gamepad2, GraduationCap, Home, Import, LineChart, Menu, Presentation, X } from "lucide-react";
+import { BookOpen, Code2, Gamepad2, GraduationCap, Home, Import, LineChart, Menu, Presentation, X, Network } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { cn } from "../lib/utils";
@@ -7,6 +7,7 @@ const NAV = [
   { to: "/", label: "Home", icon: Home },
   { to: "/books", label: "Books", icon: BookOpen },
   { to: "/tutorials", label: "Tutorials", icon: Code2 },
+  { to: "/architecture", label: "Architecture", icon: Network },
   { to: "/training", label: "Training", icon: GraduationCap },
   { to: "/lab", label: "Live App", icon: Presentation },
   { to: "/game", label: "Game", icon: Gamepad2 },
