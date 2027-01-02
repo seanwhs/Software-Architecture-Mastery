@@ -6,6 +6,7 @@ import Reader from "./routes/Reader";
 import Tutorials from "./routes/Tutorials";
 import Training from "./routes/Training";
 import AiAge from "./routes/AiAge";
+import Ops from "./routes/Ops";
 import Lab from "./routes/Lab";
 import Game from "./routes/Game";
 import Library from "./routes/Library";
@@ -46,6 +47,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/ai-age" element={<AiAge />} />
+          <Route path="/ops" element={<Ops />} />
           <Route path="/books/:docId?" element={<Reader />} />
           <Route path="/tutorials/:partId?" element={<Tutorials />} />
           <Route path="/architecture" element={<Architecture />} />

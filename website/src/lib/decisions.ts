@@ -354,4 +354,164 @@ export const DECISION_TREES: DecisionTree[] = [
       ], cautions: ["Write the exit estimate in the ADR (migration cost × likelihood) and revisit when the feature's unit cost becomes material."] },
     ],
   },
+  // ---- v4.0 Field Ops decision guides ----
+  {
+    id: "deploy-strategy",
+    title: "Which deployment strategy?",
+    kicker: "Decision guide 09",
+    intro: "The blast radius of a bad build is a design choice. Answer the questions in order; the guide converges on a rollout shape with reasons and cautions.",
+    root: "dq1",
+    entries: [
+      { id: "dq1", kind: "question", question: "Is the change reversible without data loss (pure code/config, expand-contract schema)?", hint: "Data migrations gate differently than binaries.", options: [
+        { label: "Fully reversible", next: "dq2" },
+        { label: "Touches data destructively", note: "Column drops, backfills, re-shards", next: "migration-first" },
+      ]},
+      { id: "dq2", kind: "question", question: "Do you have trustworthy per-version metrics (errors, p99 per build)?", options: [
+        { label: "Yes, signal is real", next: "dq3" },
+        { label: "Not yet", next: "flagged-first" },
+      ]},
+      { id: "dq3", kind: "question", question: "What does the fleet and traffic look like?", options: [
+        { label: "Enough traffic for 5% to mean something", next: "canary" },
+        { label: "Small fleet / low traffic", note: "Canary slices are statistically noise", next: "bluegreen" },
+        { label: "Cost ceiling is hard", next: "rolling" },
+      ]},
+      { id: "canary", kind: "leaf", tone: "good", verdict: "Canary with automatic SLO gates (5% → 25% → 100%)", reasons: [
+        "Smallest realistic blast radius; a bad build is a 5% experiment.",
+        "Promotion is mechanical — the gate compares candidate vs. stable.",
+      ], cautions: ["Needs honest sample sizes and per-version telemetry; keep rollback one flip."] },
+      { id: "bluegreen", kind: "leaf", tone: "good", verdict: "Blue/green with a rehearsed flip", reasons: [
+        "Instant rollback on small fleets; validation happens before the switch with synthetic + shadow checks.",
+        "No mixed-version operation to support.",
+      ], cautions: ["Doubles capacity cost; shared databases and caches are NOT protected — schema still needs expand/contract."] },
+      { id: "rolling", kind: "leaf", tone: "neutral", verdict: "Rolling batches per datacenter", reasons: [
+        "Balanced default for stateless fleets without canary telemetry.",
+        "No double capacity; mixed-version support for the window is the only price.",
+      ], cautions: ["Blast radius is a batch — keep batches small and verify between them."] },
+      { id: "flagged-first", kind: "leaf", tone: "caution", verdict: "Ship dark behind a flag first; build the signals, then graduate to canaries", reasons: [
+        "Flags decouple deploy from release and give a 1-minute rollback today.",
+        "Building per-version metrics is prerequisite infrastructure for progressive delivery anyway.",
+      ], cautions: ["Flags without sunset dates become the next antipattern — register every flag with an owner and expiry."] },
+      { id: "migration-first", kind: "leaf", tone: "caution", verdict: "Migration gates before any deploy strategy matters", reasons: [
+        "Destructive data changes need expand → migrate → contract so every version runs on every intermediate state.",
+        "Backfills run behind a router with reconciliation, not in the deploy.",
+      ], cautions: ["The deploy strategy still applies to the code; the data plan is a separate, written, gated sequence."] },
+    ],
+  },
+  {
+    id: "slo-target-setter",
+    title: "Set the SLO target",
+    kicker: "Decision guide 10",
+    intro: "Reliability targets are money and speed decisions, not bravado. Walk the questions; the guide lands on a target tier with a budget policy.",
+    root: "sq1",
+    entries: [
+      { id: "sq1", kind: "question", question: "What does an outage cost the user?", options: [
+        { label: "Money moves or safety depends on it", note: "checkout, identity, medical", next: "sq2" },
+        { label: "Annoyance, workaround exists", next: "sq3" },
+        { label: "Internal tooling only", next: "internal-tier" },
+      ]},
+      { id: "sq2", kind: "question", question: "Is the journey synchronous (user waits) or event-driven (user tolerates minutes)?", options: [
+        { label: "Synchronous and money-adjacent", next: "four-nines-ish" },
+        { label: "Synchronous but tolerant", next: "three-nines" },
+        { label: "Async pipelines", next: "freshness-slo" },
+      ]},
+      { id: "sq3", kind: "question", question: "Is the product pre-launch or paying users?", options: [
+        { label: "Paying users", next: "three-nines" },
+        { label: "Pre-launch beta", note: "Be honest about the label", next: "dev-tier" },
+      ]},
+      { id: "four-nines-ish", kind: "leaf", tone: "good", verdict: "99.95–99.99% with p99 budget and a hard launch freeze at 0% budget", reasons: [
+        "The tier where reliability is the feature: budget is small, so canaries and burn alerts earn their keep.",
+        "Comms cadence and on-call maturity are prerequisites — at this tier, MTTD minutes are money.",
+      ], cautions: ["Every nine costs headroom and shipping speed; never promise it without the alerting to hold it."] },
+      { id: "three-nines", kind: "leaf", tone: "good", verdict: "99.9% (≈40 minutes/month) with a written budget policy", reasons: [
+        "The workhorse tier: enough budget to ship features, tight enough to force real monitoring.",
+        "Error-budget freeze triggers exec review at 25% remaining.",
+      ], cautions: ["Review quarterly against real usage; the tier is a decision, not a default."] },
+      { id: "freshness-slo", kind: "leaf", tone: "good", verdict: "Freshness SLO (data age ≤ threshold) over availability", reasons: [
+        "Users experience staleness, not uptime, in pipelines; alert on data age at the consumer.",
+        "Availability follows from the pipeline's own SLO plus replay capability.",
+      ], cautions: ["Backfill/replay is the recovery story — rehearse it like a restore drill."] },
+      { id: "internal-tier", kind: "leaf", tone: "neutral", verdict: "99.0% and a ticket queue", reasons: [
+        "Internal tools earn targets too, but paging humans for them is usually wrong.",
+        "A modest target keeps honest dashboards without toil inflation.",
+      ], cautions: ["When an internal tool gates a user journey (deploy pipeline!), graduate it — it is production."] },
+      { id: "dev-tier", kind: "leaf", tone: "caution", verdict: "Instrument now, target on first paying user", reasons: [
+        "Build the SLI plumbing in the beta — targets without traffic are guesses.",
+        "The day someone pays, the target ships with them.",
+      ], cautions: ["'Beta' stops being an excuse the moment real users depend on it — that is op-principle #1."] },
+    ],
+  },
+  {
+    id: "migration-approach",
+    title: "How should this migration run?",
+    kicker: "Decision guide 11",
+    intro: "Store moves, service extractions, platform exits — the approach follows from coupling, traffic control and the reversibility you can buy.",
+    root: "mq1",
+    entries: [
+      { id: "mq1", kind: "question", question: "Can you control traffic per capability (gateway, proxy, mesh)?", options: [
+        { label: "Yes", next: "mq2" },
+        { label: "No — calls are scattered in code", note: "The routing layer is the strangler's throttle", next: "build-router" },
+      ]},
+      { id: "mq2", kind: "question", question: "Must both systems serve writes simultaneously for any period?", options: [
+        { label: "No — cutover per capability is possible", next: "strangler-steps" },
+        { label: "Yes (two sources of truth temporarily)", next: "mq3" },
+      ]},
+      { id: "mq3", kind: "question", question: "Which sync mechanism do you have?", options: [
+        { label: "CDC from the source log, with reconciliation", next: "cdc-strangler" },
+        { label: "Nothing yet / dual-write planned", note: "Dual-write is the hazard pattern", next: "cdc-first" },
+      ]},
+      { id: "strangler-steps", kind: "leaf", tone: "good", verdict: "Strangler in steps: shadow → 5% → 25% → 100% through written gates", reasons: [
+        "Each step soaks and gates; worst case is 'hold here', never 'point of no return'.",
+        "Reads lead, writes gate — rollback stays open until the last gate.",
+      ], cautions: ["Gates need dates and owners; a gate list without dates is decoration."] },
+      { id: "cdc-strangler", kind: "leaf", tone: "good", verdict: "CDC-fed strangler with reconciliation", reasons: [
+        "The observable, replayable sync that makes dual-running safe; drift is found by jobs, not by customers.",
+        "Lag SLO is a gate input for every increment.",
+      ], cautions: ["The CDC pipeline is production infrastructure: monitor it, alert on lag, rehearse replays."] },
+      { id: "cdc-first", kind: "leaf", tone: "caution", verdict: "Build CDC first; never start the migration on dual-writes", reasons: [
+        "Dual-write under partial failure is silent corruption — the cost arrives after the migration 'completes'.",
+        "One source of truth per field; the log is the only honest bridge.",
+      ], cautions: ["If the deadline forces dual-write anyway, write the reconciliation job first and run it daily from day one."] },
+      { id: "build-router", kind: "leaf", tone: "caution", verdict: "Stand up the routing layer before any data work", reasons: [
+        "Without per-request control you cannot shadow, split or roll back — every other technique depends on it.",
+        "Route per capability, never per call site; exceptions become the architecture.",
+      ], cautions: ["This is refactor work: budget it honestly, and let the router serve 100% legacy traffic first."] },
+    ],
+  },
+  {
+    id: "oncall-design",
+    title: "Design the on-call rotation",
+    kicker: "Decision guide 12",
+    intro: "The rotation is architecture made visible. Size the escalation, the alerts and the human cost deliberately.",
+    root: "oq1",
+    entries: [
+      { id: "oq1", kind: "question", question: "How many pages per engineer per week does the service currently cause?", options: [
+        { label: "≤ 2, all actionable", next: "oq2" },
+        { label: "More — noise or sprawl", note: "Fix alerts before staffing them", next: "alert-reform" },
+      ]},
+      { id: "oq2", kind: "question", question: "Is a genuine SEV-1 likely outside business hours (money, safety, global users)?", options: [
+        { label: "Yes", next: "oq3" },
+        { label: "No — impact is business-hours-bounded", next: "office-hours" },
+      ]},
+      { id: "oq3", kind: "question", question: "Can one team hold the knowledge, or does it span services?", options: [
+        { label: "One team owns the journey", next: "single-primary" },
+        { label: "Several services and teams", next: "journey-primary" },
+      ]},
+      { id: "single-primary", kind: "leaf", tone: "good", verdict: "Primary + secondary, 1-week rotations, symptom alerts, recovery days", reasons: [
+        "The classic shape: primary pages, secondary informed; escalation is a 5-minute timer.",
+        "Written handovers transfer context, not war stories.",
+      ], cautions: ["Recovery days after overnight SEV-1s are policy, not favors; track pages-per-engineer monthly."] },
+      { id: "journey-primary", kind: "leaf", tone: "caution", verdict: "Journey-level primary with a service-expert follow-the-sun tier", reasons: [
+        "The user journey pages once; the right service expert is consulted, never self-tasking.",
+        "Escalation runs through the IC, not parallel Slack pings.",
+      ], cautions: ["This tier only works with runbook-per-page — otherwise the expert tier becomes a human router."] },
+      { id: "office-hours", kind: "leaf", tone: "neutral", verdict: "Business-hours on-call with an explicit risk acceptance", reasons: [
+        "Paging humans 24/7 for daytime-impact systems buys burnout, not uptime.",
+        "Write the risk acceptance down (what fails at 3am waits until 9) — that honesty is the policy.",
+      ], cautions: ["Revisit when the product grows real global or money traffic — the answer changes."] },
+      { id: "alert-reform", kind: "leaf", tone: "caution", verdict: "Alert reform before rotation reform", reasons: [
+        "Staffing noise multiplies cost and burnout; symptom-based SLO alerts cut pages 10× without cutting coverage.",
+        "Delete alerts with no runnable action; demote cause alerts to tickets.",
+      ], cautions: ["Track pages-per-engineer weekly after the reform; the trend is the proof."] },
+    ],
+  },
 ];

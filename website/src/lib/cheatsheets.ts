@@ -520,4 +520,202 @@ export const CHEAT_SHEETS: CheatSheet[] = [
       ]},
     ],
   },
+  {
+    id: "ops-incident-comms",
+    title: "Incident comms, first hour",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "Cadence by severity", head: ["Sev", "Status page", "Internal update"], rows: [
+        ["SEV-1", "≤ 20 min, then every 30", "Exec brief every 60 min"],
+        ["SEV-2", "≤ 45 min, then hourly", "Stakeholders hourly"],
+        ["SEV-3", "Support brief only", "Ticket + channel note"],
+        ["SEV-4", "None", "Backlog entry"],
+      ]},
+      { kind: "list", heading: "Every status update carries", items: [
+        "What happened (plain language, no service names nobody knows)",
+        "Who is affected and how (journeys, not components)",
+        "What we are doing (mitigation first: 'we rolled back', not 'we are investigating K8s etcd')",
+        "Next update time — and keep the promise even if it says 'no change'",
+      ]},
+      { kind: "list", heading: "Comms lead anti-flails", items: [
+        "No speculation on cause before evidence — 'we are investigating' is a complete sentence",
+        "Support gets talking points BEFORE the press does",
+        "The IC approves every external message; one voice",
+        "Execs get impact + ETA, not stack traces",
+      ]},
+    ],
+  },
+  {
+    id: "ops-slo-recipe",
+    title: "SLOs in one afternoon",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "Journey → SLI → target", head: ["Journey", "SLI (at the seam)", "Starter target"], rows: [
+        ["Checkout / payment", "Success rate + p99", "99.95% · p99 ≤ 500 ms"],
+        ["Core API reads", "Success rate + p99", "99.9% · p99 ≤ 300 ms"],
+        ["Search / discovery", "Success rate + p95", "99.5% · p95 ≤ 800 ms"],
+        ["Async delivery", "Freshness (data age)", "p95 age ≤ 5 min"],
+        ["Admin / internal", "Availability", "99.0%"],
+      ]},
+      { kind: "list", heading: "The four moves", items: [
+        "Measure SLI where users experience it (gateway, page load, journey completion)",
+        "Target from criticality tiers — tighter for money and identity, looser for delight",
+        "Write the budget policy: what freezes at 0% budget, who reviews at 25%",
+        "Dashboard shows budget remaining next to deployments",
+      ]},
+      { kind: "table", heading: "Budget intuition (28-day window)", head: ["Target", "Full-outage minutes", "Bad requests at 100 rps"], rows: [
+        ["99%", "403 min (~6.7 h)", "20.2M"],
+        ["99.9%", "40.3 min", "2.0M"],
+        ["99.99%", "4.0 min", "202k"],
+      ]},
+    ],
+  },
+  {
+    id: "ops-burn-alerts",
+    title: "Burn-rate alerting quick card",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "The four SRE Workbook pairs", head: ["Short window", "Long window", "Threshold", "Action"], rows: [
+        ["1 h", "5 min", "14.4×", "Page (eats 2% of budget in 1 h)"],
+        ["6 h", "30 min", "6×", "Page"],
+        ["3 d", "6 h", "1×", "Ticket"],
+        ["6 d", "3 d", "0.5×", "Ticket"],
+      ]},
+      { kind: "list", heading: "Why two windows", items: [
+        "Short window alone: noise and spikes page constantly",
+        "Long window alone: detection too late to save the budget",
+        "Agreement of both = sustained burn worth waking someone",
+      ]},
+      { kind: "list", heading: "Alert content contract", items: [
+        "Journey name + which SLO is burning",
+        "Link to the budget graph and the runbook",
+        "Nothing else — diagnosis happens on the dashboard, not in the pager",
+      ]},
+    ],
+  },
+  {
+    id: "ops-capacity-math",
+    title: "Capacity quick math",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "Four equations that run the fleet", head: ["Law", "Formula", "Use"], rows: [
+        ["Little's Law", "L = λ × W", "Concurrency from arrivals + duration"],
+        ["Offered load", "A = λ × service time (Erlangs)", "How many servers you need at ρ = A/c"],
+        ["Erlang-C wait", "Wq = Lq / λ, Lq = Pw·ρ/(1−ρ)", "p95 wait targets for pools"],
+        ["Failover check", "peak / (capacity / 2) ≤ ceiling", "Does 2× failover survive?"],
+      ]},
+      { kind: "table", heading: "Utilization ceilings by tier", head: ["Tier", "Ceiling at peak", "Why"], rows: [
+        ["Stateless API", "50–60%", "Absorbs 2× failover + bursts"],
+        ["Stateful primary (DB)", "40–50%", "Failover doubles read load; recovery needs headroom"],
+        ["Queues", "60–70% of drain rate", "Backlog drains before it compounds"],
+        ["Cache hit service", "70%", "Miss storms shift load to origin"],
+      ]},
+      { kind: "list", heading: "The knee in one line", items: [
+        "Wait grows as ρ/(1−ρ): at 80% utilization you queue 4× versus 50% — and the curve goes vertical past 90%",
+      ]},
+    ],
+  },
+  {
+    id: "ops-finops-guardrails",
+    title: "FinOps guardrails",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "Inform → Optimize → Operate", head: ["Phase", "Habit", "Artifact"], rows: [
+        ["Inform", "Tag everything; showback monthly", "Allocation report per team/tenant"],
+        ["Optimize", "Top-10 cost lines in reviews; commitments on the floor", "ADR for any regression"],
+        ["Operate", "Growth alarms; unit economics trend", "Cost-per-request dashboard"],
+      ]},
+      { kind: "list", heading: "Rules that survive org politics", items: [
+        "Showback a full quarter before chargeback — trust before invoices",
+        "Alarm on growth RATE (3× MoM), not just absolute spend",
+        "Commit to the stable baseline; spot/burst the peak — never commit to a peak",
+        "Egress and cross-AZ chatter are design smells: fix the topology, not the contract",
+      ]},
+      { kind: "table", heading: "Unit-economics sanity shares", head: ["Share of infra bill", "Healthy shape", "Signal when broken"], rows: [
+        ["Compute", "40–60%", "Compute-heavy → the design won't scale cheaply"],
+        ["Storage + egress", "20–40%", "Egress-heavy → chatty topology, payloads too fat"],
+        ["Fixed (control planes, licenses)", "≤ 30%", "Fixed-heavy → consolidation or scale will fix it"],
+      ]},
+    ],
+  },
+  {
+    id: "ops-strangler-checklist",
+    title: "Strangler execution checklist",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "Six stages, one line each", head: ["Stage", "Done-when"], rows: [
+        ["1. Seams", "Smallest valuable capability chosen by traffic & risk, owner on both sides"],
+        ["2. Router", "Per-route split is config; fallback to legacy is one flip"],
+        ["3. Shadow", "Diff parity ≥ 99.9% on real traffic; latency within budget"],
+        ["4. CDC sync", "Lag within SLO; reconciliation finds zero drift on a soak window"],
+        ["5. Cutover", "5→25→50→100 through gates; writes after reads; rollback rehearsed"],
+        ["6. Decommission", "Zero inbound calls verified; snapshot archived; tombstone elapsed; deleted"],
+      ]},
+      { kind: "list", heading: "The seven gates (sign before each increment)", items: [
+        "Contract tests green on both implementations",
+        "Shadow parity ≥ agreed threshold on a full weekday",
+        "Replication lag p99 within freshness SLO (7 days)",
+        "Reconciliation: zero unexplained mismatches",
+        "Rollback executed in a drill within 7 days",
+        "Error-budget burn < 1× at the current split",
+        "Owner sign-off recorded (ADR/checklist with date)",
+      ]},
+      { kind: "list", heading: "Never", items: [
+        "Dual-write 'temporarily'",
+        "Cut reads and writes at once",
+        "Bypass the router 'just for this one call'",
+      ]},
+    ],
+  },
+  {
+    id: "ops-postmortem-template",
+    title: "Blameless postmortem skeleton",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "Eight sections, the ask", head: ["Section", "The ask"], rows: [
+        ["Impact", "Who, how bad, how long — in numbers finance can quote"],
+        ["Timeline", "Timestamped facts from the scribe log; no narrative"],
+        ["Detection & response", "Alert vs. report; impact→declaration gap; what slowed response"],
+        ["Root causes", "Trigger + enabling conditions, plural, systemic"],
+        ["What went well", "The load-bearing parts that must survive the action items"],
+        ["What went poorly", "System properties, not people failures"],
+        ["Lucky vs. good", "Name the luck or you budget for it"],
+        ["Action items", "Owner + date + size, tied to each contributing factor"],
+      ]},
+      { kind: "list", heading: "Blameless in practice", items: [
+        "Assume everyone acted reasonably given the information and incentives they had",
+        "'The operator ran the wrong command' → 'the pipeline allowed typed-by-hand SQL near customer data'",
+        "48-hour deadline while context is fresh; scribe log is the source of truth",
+        "Track action-item retirement rate — stale items reopen the review",
+      ]},
+    ],
+  },
+  {
+    id: "ops-oncall-hygiene",
+    title: "On-call hygiene card",
+    kicker: "Field Ops",
+    blocks: [
+      { kind: "table", heading: "Page quality gates", head: ["Gate", "Rule"], rows: [
+        ["Runbook", "No runbook → no page (fix or demote)"],
+        ["Action", "No runnable action → ticket, not sleep"],
+        ["Symptom", "Cause alerts → tickets; only SLO burn pages"],
+        ["Dedup", ">3 sibling pages in one incident → grouping, not more pages"],
+      ]},
+      { kind: "list", heading: "Rotation health", items: [
+        "≤ 1 week rotations; written handovers",
+        "Escalation is a timer (5 min unacked), not a reflex ping",
+        "Post-incident recovery days are policy",
+        "Pages per engineer per week: the number that predicts burnout",
+        "Toil capped (≈50%): beyond it, stop features and fund automation",
+      ]},
+      { kind: "table", heading: "Toil sources and the verdict", head: ["Source", "Automatable", "Move"], rows: [
+        ["Manual deploys", "now", "Pipeline + gates"],
+        ["False pages", "later", "Symptom alerting"],
+        ["Hand-run data fixes", "now", "Scripted + reviewed runbook"],
+        ["Cert ceremonies", "now", "Automated rotation + monitoring"],
+        ["Drift meetings", "later", "Fitness functions in CI"],
+        ["Review writing", "human-forever", "Keep the judgment, automate the ceremony"],
+      ]},
+    ],
+  },
 ];

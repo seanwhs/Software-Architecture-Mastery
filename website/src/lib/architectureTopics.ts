@@ -1,12 +1,13 @@
-/** Architecture Field Guide — merged topic catalogue (core + extended + v2.0 mastery set + v3.0 AI-age set). */
+/** Architecture Field Guide — merged topic catalogue (core + extended + v2.0 mastery set + v3.0 AI-age set + v4.0 Field Ops set). */
 import { CORE_TOPICS, type Topic, type Lang } from "./topics-core";
 import { EXTENDED_TOPICS } from "./topics-extended";
 import { MASTERY_TOPICS } from "./topics-mastery";
 import { AI_AGE_TOPICS } from "./topics-ai";
+import { OPS_TOPICS } from "./topics-ops";
 
 export type { Topic, Lang };
 
-export const TOPICS: Topic[] = [...CORE_TOPICS, ...EXTENDED_TOPICS, ...MASTERY_TOPICS, ...AI_AGE_TOPICS];
+export const TOPICS: Topic[] = [...CORE_TOPICS, ...EXTENDED_TOPICS, ...MASTERY_TOPICS, ...AI_AGE_TOPICS, ...OPS_TOPICS];
 
 export const LANGS: Lang[] = ["Python", "JavaScript", "C++", "Java"];
 

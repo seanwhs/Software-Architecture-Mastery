@@ -1,4 +1,4 @@
-import { BookOpen, BookMarked, Bot, Brain, Bug, Calculator, ChevronDown, Code2, FilePen, Gamepad2, Gauge, GraduationCap, Home, Import, LineChart, Menu, MessageSquare, Printer, Presentation, Scale, Search, Shapes, ShieldAlert, Spline, Swords, X, Network } from "lucide-react";
+import { BookOpen, BookMarked, Bot, Brain, Bug, Calculator, ChevronDown, Code2, FilePen, Gamepad2, Gauge, GraduationCap, Home, Import, LineChart, Menu, MessageSquare, Printer, Presentation, Scale, Search, Shapes, ShieldAlert, Spline, Swords, X, Network, Siren } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "../lib/utils";
@@ -8,10 +8,11 @@ type NavItem = { to: string; label: string; icon: typeof Home; desc?: string };
 
 const LEARN: NavItem[] = [
   { to: "/ai-age", label: "Age of AI", icon: Bot, desc: "Why architecture matters more: loop, ladder, injection lab, OWASP" },
+  { to: "/ops", label: "Field Ops", icon: Siren, desc: "Architecture in production: incidents, SLOs, capacity, cost, postmortems" },
   { to: "/books", label: "Books", icon: BookOpen, desc: "Main book, workbook, guides + field notes" },
   { to: "/tutorials", label: "Tutorials", icon: Code2, desc: "Build TaskFlow step by step, Parts 00–10" },
-  { to: "/architecture", label: "Field guide", icon: Network, desc: "68 architecture topics with 4-language code" },
-  { to: "/glossary", label: "Glossary", icon: BookMarked, desc: "210+ terms with flashcard study mode" },
+  { to: "/architecture", label: "Field guide", icon: Network, desc: "90 architecture topics with 4-language code" },
+  { to: "/glossary", label: "Glossary", icon: BookMarked, desc: "250+ terms with flashcard study mode" },
   { to: "/quality", label: "Quality attributes", icon: Gauge, desc: "The -ilities: tactics, signals, tension web" },
   { to: "/training", label: "Training", icon: GraduationCap, desc: "Slide deck, trainer & student guides" },
 ];
@@ -21,17 +22,17 @@ const PRACTICE: NavItem[] = [
   { to: "/game", label: "StackTown", icon: Gamepad2, desc: "3D capacity-planning simulator" },
   { to: "/simulations", label: "Systems lab", icon: Spline, desc: "6 live sims: hash rings, breakers, LRU, CAP" },
   { to: "/quiz", label: "Quiz arena", icon: Brain, desc: "Timed rounds, streaks, explanations" },
-  { to: "/playground", label: "Toolbox", icon: Calculator, desc: "Availability, queueing, cache, sharding math" },
-  { to: "/decisions", label: "Decision guides", icon: Scale, desc: "Eight interactive architecture trade-off trees" },
-  { to: "/katas", label: "Architecture katas", icon: Swords, desc: "10 timed scenarios with rubric self-scoring" },
+  { to: "/playground", label: "Toolbox", icon: Calculator, desc: "Availability, queueing, cache, SLO & cost math" },
+  { to: "/decisions", label: "Decision guides", icon: Scale, desc: "Twelve interactive architecture trade-off trees" },
+  { to: "/katas", label: "Architecture katas", icon: Swords, desc: "14 timed scenarios with rubric self-scoring" },
   { to: "/interview", label: "Design drills", icon: MessageSquare, desc: "System-design interview trainer" },
-  { to: "/cases", label: "Case studies", icon: ShieldAlert, desc: "14 outages to diagnose before revealing" },
+  { to: "/cases", label: "Case studies", icon: ShieldAlert, desc: "18 outages to diagnose before revealing" },
 ];
 
 const REFERENCE: NavItem[] = [
-  { to: "/patterns", label: "Pattern atlas", icon: Shapes, desc: "62 patterns mapped with neighborhoods" },
-  { to: "/antipatterns", label: "Antipatterns", icon: Bug, desc: "32 named failure modes + remedies" },
-  { to: "/cheatsheets", label: "Cheat sheets", icon: Printer, desc: "21 printable quick references" },
+  { to: "/patterns", label: "Pattern atlas", icon: Shapes, desc: "80 patterns mapped with neighborhoods" },
+  { to: "/antipatterns", label: "Antipatterns", icon: Bug, desc: "44 named failure modes + remedies" },
+  { to: "/cheatsheets", label: "Cheat sheets", icon: Printer, desc: "28 printable quick references" },
   { to: "/adr", label: "ADR workshop", icon: FilePen, desc: "Build & export Architecture Decision Records" },
   { to: "/library", label: "Library", icon: Import, desc: "Your imported documents, stored locally" },
   { to: "/tracker", label: "Tracker", icon: LineChart, desc: "Mastery progress, exports, worksheets" },

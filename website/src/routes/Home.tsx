@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Bot, Brain, Bug, Calculator, Code2, FilePen, Gamepad2, Gauge, LineChart, MessageSquare, Printer, Presentation, Scale, Shapes, ShieldAlert, Spline, Swords, Network } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, Brain, Bug, Calculator, Code2, FilePen, Gamepad2, Gauge, LineChart, MessageSquare, Printer, Presentation, Scale, Shapes, ShieldAlert, Siren, Spline, Swords, Network } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Badge, Card, CardTeal, Progress, SectionTitle } from "../components/ui/card";
@@ -17,36 +17,37 @@ const MODULES = [
 
 const QUICK_LINKS = [
   { to: "/ai-age", icon: Bot, title: "The Age of AI wing", desc: "Why architecture matters more when code is free: accountability loop, autonomy ladder, injection lab, sourced case studies" },
-  { to: "/books", icon: BookOpen, title: "Read the book", desc: "13 chapters + 3 appendices + 10 field notes, searchable, with rigor toggles" },
+  { to: "/ops", icon: Siren, title: "The Field Ops wing", desc: "Architecture in production: 12 sourced incidents, SLO & capacity labs, cost architecture, the postmortem builder" },
+  { to: "/books", icon: BookOpen, title: "Read the book", desc: "14 chapters + 3 appendices + 14 field notes, searchable, with rigor toggles" },
   { to: "/tutorials", icon: Code2, title: "Build TaskFlow", desc: "Parts 00–06 verified against the shipped app, plus extension Parts 07–10" },
-  { to: "/architecture", icon: Network, title: "Architecture field guide", desc: "68 topics from SOLID to context engineering, with code in four languages" },
+  { to: "/architecture", icon: Network, title: "Architecture field guide", desc: "90 topics from SOLID to incident command, with code in four languages" },
   { to: "/simulations", icon: Spline, title: "Watch systems move", desc: "6 live simulators: hash rings, circuit breakers, LRU, CAP, backpressure, token buckets" },
-  { to: "/patterns", icon: Shapes, title: "Map the patterns", desc: "62 patterns incl. 12 AI-era — with when-to/when-not-to and cross-linked neighborhoods" },
-  { to: "/antipatterns", icon: Bug, title: "Name the rot", desc: "32 antipatterns incl. vibe architecting and tool YOLO — symptoms, causes, remedies" },
+  { to: "/patterns", icon: Shapes, title: "Map the patterns", desc: "80 patterns incl. AI-era and production/ops — with when-to/when-not-to and cross-linked neighborhoods" },
+  { to: "/antipatterns", icon: Bug, title: "Name the rot", desc: "44 antipatterns incl. vibe architecting and the cause-alert flood — symptoms, causes, remedies" },
   { to: "/lab", icon: Presentation, title: "Run the live app", desc: "TaskFlow embedded in client-side sandbox mode" },
   { to: "/game", icon: Gamepad2, title: "Play StackTown", desc: "3D capacity-planning simulator with SLO scoring" },
-  { to: "/quiz", icon: Brain, title: "Enter the quiz arena", desc: "148 questions incl. AI-era systems and API contracts — timed, streaked, explained" },
-  { to: "/playground", icon: Calculator, title: "Run the numbers", desc: "Availability, queueing, cache AMAT, sharding and rate-limit calculators" },
-  { to: "/katas", icon: Swords, title: "Tackle a kata", desc: "10 realistic scenarios incl. the refund agent — timebox timer and rubric self-scoring" },
-  { to: "/interview", icon: MessageSquare, title: "Drill system design", desc: "7 interview prompts incl. the SOC copilot — phase checklists and estimation anchors" },
-  { to: "/cases", icon: ShieldAlert, title: "Diagnose outages", desc: "14 case studies — form your own analysis before the reveal" },
-  { to: "/decisions", icon: Scale, title: "Walk a decision", desc: "Eight interactive trees: data store, consistency, agent autonomy, model strategy" },
+  { to: "/quiz", icon: Brain, title: "Enter the quiz arena", desc: "220 questions incl. AI-era systems and ops reliability — timed, streaked, explained" },
+  { to: "/playground", icon: Calculator, title: "Run the numbers", desc: "Availability, queueing, cache AMAT, sharding, rate limits, error budgets and unit economics" },
+  { to: "/katas", icon: Swords, title: "Tackle a kata", desc: "14 realistic scenarios incl. the incident-command tabletop — timebox timer and rubric self-scoring" },
+  { to: "/interview", icon: MessageSquare, title: "Drill system design", desc: "9 interview prompts incl. the SLO design and region-exit drills — phase checklists and estimation anchors" },
+  { to: "/cases", icon: ShieldAlert, title: "Diagnose outages", desc: "18 case studies — form your own analysis before the reveal" },
+  { to: "/decisions", icon: Scale, title: "Walk a decision", desc: "Twelve interactive trees: data store, deploy strategy, SLO targets, migration approach, on-call design" },
   { to: "/quality", icon: Gauge, title: "Master the -ilities", desc: "16 quality attributes with tactics, signals and the tension web" },
   { to: "/adr", icon: FilePen, title: "Write an ADR", desc: "Nygard-format decision records, saved locally, exportable to your repo" },
-  { to: "/glossary", icon: BookOpen, title: "Study the glossary", desc: "210+ terms incl. tool poisoning and context engineering — with leitner flashcards" },
-  { to: "/cheatsheets", icon: Printer, title: "Grab a cheat sheet", desc: "21 printable quick references incl. agentic guardrails and prompt-injection defence" },
+  { to: "/glossary", icon: BookOpen, title: "Study the glossary", desc: "250+ terms incl. burn rate and cutover gates — with leitner flashcards" },
+  { to: "/cheatsheets", icon: Printer, title: "Grab a cheat sheet", desc: "29 printable quick references incl. incident comms and the strangler checklist" },
   { to: "/tracker", icon: LineChart, title: "Track mastery", desc: "Quizzes, labs, exports — all local, nothing leaves your browser" },
 ];
 
 const STATS = [
-  { n: "13+3", label: "book chapters + appendices" },
-  { n: "68", label: "field-guide topics" },
+  { n: "14+3", label: "book chapters + appendices" },
+  { n: "90", label: "field-guide topics" },
   { n: "11", label: "tutorial parts" },
-  { n: "148", label: "quiz questions" },
-  { n: "213", label: "glossary terms" },
-  { n: "62", label: "patterns mapped" },
-  { n: "14", label: "case studies" },
-  { n: "12", label: "interactive tools" },
+  { n: "220", label: "quiz questions" },
+  { n: "253", label: "glossary terms" },
+  { n: "80", label: "patterns mapped" },
+  { n: "18", label: "case studies" },
+  { n: "21", label: "interactive tools" },
 ];
 
 export default function Home() {
@@ -73,9 +74,11 @@ export default function Home() {
               A complete course for working developers: six modules from SOLID to system design and governance,
               taught through one runnable hexagonal TypeScript application — with a workbook of graded labs,
               a 3D simulator, six live systems sims, a pattern atlas, architecture katas, an interview trainer,
-              an ADR workshop, a quiz arena, outage case studies, a 68-topic architecture field guide, and the
+              an ADR workshop, a quiz arena, outage case studies, a 90-topic architecture field guide, the
               <strong> Age of AI wing</strong> — the accountability loop, the agent-autonomy ladder, a prompt-injection
-              lab and sourced case studies for the era when AI writes the code.
+              lab and sourced case studies for the era when AI writes the code — and the <strong>Field Ops wing</strong>:
+              incident command, SLOs and error budgets, capacity and cost architecture, migration execution and the
+              blameless postmortem, anchored by twelve sourced real-world incidents.
               Everything ships in this repository and runs offline.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">

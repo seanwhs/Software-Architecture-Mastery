@@ -1,6 +1,6 @@
 /** Antipatterns catalog — named failure modes with symptoms, root causes, remedies and the rare legitimate escape hatch. */
 
-export type AntiCategory = "Architecture" | "Data" | "Team & process" | "Distributed systems" | "Frontend" | "Governance" | "AI-era";
+export type AntiCategory = "Architecture" | "Data" | "Team & process" | "Distributed systems" | "Frontend" | "Governance" | "AI-era" | "Ops & production";
 
 export interface Antipattern {
   id: string;
@@ -13,7 +13,7 @@ export interface Antipattern {
   escape: string;       // when a qualified version is actually fine
 }
 
-export const ANTI_CATEGORIES: AntiCategory[] = ["Architecture", "Data", "Distributed systems", "Team & process", "Frontend", "Governance", "AI-era"];
+export const ANTI_CATEGORIES: AntiCategory[] = ["Architecture", "Data", "Distributed systems", "Team & process", "Frontend", "Governance", "AI-era", "Ops & production"];
 
 export const ANTIPATTERNS: Antipattern[] = [
   { id:"big-ball-of-mud", name:"Big Ball of Mud", aka:"spaghetti architecture", category:"Architecture",
@@ -177,4 +177,65 @@ export const ANTIPATTERNS: Antipattern[] = [
     cause:"Dynamic discovery demos beautifully; allowlists and versioned tool definitions feel like friction in a demo-driven culture.",
     remedy:"Allowlisted registry that fails closed on unknown servers; versioned, verified tool definitions; provenance on every tool artifact; squatting monitored.",
     escape:"Curated discovery inside one trusted catalog is fine — 'dynamic' must mean 'from the verified catalog', not 'from the internet'." },
+  // ---- Ops & production (12) — v4.0 Field Ops wing ----
+  { id:"hope-based-slo", name:"Hope-Based SLO", aka:"vibes reliability", category:"Ops & production",
+    symptom:"'It's pretty reliable' replaces a written target; dashboards exist but nothing consumes them; the first uptime conversation happens during the first outage.",
+    cause:"SLOs feel like bureaucracy until the day they are needed; nobody wants to pick a number that can be held against them.",
+    remedy:"One SLO per user journey with an SLI measured at the user seam, plus a written error-budget policy; review targets quarterly.",
+    escape:"A pre-launch product may run without an SLO — as long as 'beta' is honest and the first paying user comes with a target attached." },
+  { id:"cause-alert-flood", name:"Cause-Alert Flood", aka:"ten pages, one incident", category:"Ops & production",
+    symptom:"Ten alerts fire for one incident; the on-call greets every page with dread; real symptoms drown in CPU/saturation noise from services that failed together.",
+    cause:"Alerts were added per-incident ('never miss this again') instead of per-symptom; each cause alert seemed reasonable alone.",
+    remedy:"Page on symptom SLOs (burn rate) only; demote cause alerts to tickets; delete pages with no runnable action; track pages-per-engineer as the metric.",
+    escape:"A brand-new service may temporarily page on causes while its SLIs mature — with a sunset date, not a habit." },
+  { id:"runbook-fiction", name:"Runbook Fiction", aka:"wiki archaeology", category:"Ops & production",
+    symptom:"Every page links a runbook last edited before the last three deploys; the actual recovery lives in a senior engineer's head and their terminal history.",
+    cause:"Runbooks were written once for onboarding and never exercised; ownership evaporated in a reorganization.",
+    remedy:"Every runbook tested by someone other than its author each quarter; steps carry 'last verified' dates; delete runbooks for retired systems.",
+    escape:"An explicit 'this procedure is stale' banner beats a polished lie." },
+  { id:"dual-write-forever", name:"Dual-Write Forever", aka:"temporary migration", category:"Ops & production",
+    symptom:"Two stores silently diverge; reconciliation is manual and defensive; 'temporary during the migration' code is now four years old.",
+    cause:"Dual-write was the shortcut past CDC setup; removing it never had an owner; drift only shows under partial failure.",
+    remedy:"Change data capture with a lag SLO and a reconciliation job; one code path per field; migrate in strangler steps behind a router.",
+    escape:"A transactional outbox inside one database transaction is not a dual-write — it is the correct pattern for same-transaction event publishing." },
+  { id:"big-bang-cutover", name:"Big-Bang Cutover", aka:"deploy and pray", category:"Ops & production",
+    symptom:"The migration plan is one Saturday; rollback requires re-running a three-day backfill; the war room has no gates, only hope.",
+    cause:"Gates and shadow runs feel slow; the project has a deadline, not a soak policy.",
+    remedy:"Route per capability, shadow first, then 5% → 25% → 100% through written cutover gates with a rehearsed rollback at every step.",
+    escape:"Genuinely reversible flips (blue/green with expand-contract schema) may move in one step — that is a gate that always passes, not no gates." },
+  { id:"zombie-system", name:"Zombie System", aka:"undead infrastructure", category:"Ops & production",
+    symptom:"A deprecated queue/service still receives 'just in case' traffic; nobody owns it; its failure modes participate in incidents nobody can explain.",
+    cause:"Decommissioning has no visible value; 'turning it off' risks blame if something breaks; ownership moved orgs twice.",
+    remedy:"Verify absence from telemetry, tombstone, snapshot with a restore runbook, then delete — and announce retirement dates to callers with an escalation path.",
+    escape:"A bounded, monitored cold-standby is not a zombie — it has an owner, a purpose and a review date." },
+  { id:"restore-never-tested", name:"Restore-Never-Tested Backups", aka:"green dashboards, broken chain", category:"Ops & production",
+    symptom:"Backups exist (green dashboards!), but the last restore attempt predates the current team; five of six backup mechanisms are broken and none noticed.",
+    cause:"Backup success is a scheduled job, restore success is an engineering drill; the former is green, the latter is unmeasured.",
+    remedy:"Quarterly production-scale restore drills timed against the RTO, with checksum verification and owned findings.",
+    escape:"Continuous-replication standby counts as a restore path only if failover is drilled too." },
+  { id:"heroic-oncall", name:"Heroic On-Call", aka:"escalation by martyrdom", category:"Ops & production",
+    symptom:"The same two names resolve every incident; pages arrive without runbooks; handover is a Slack thread; burnout is managed with gift cards.",
+    cause:"Alert quality and service boundaries were never fixed, so response depends on individual knowledge; adding a rotation tier is cheaper than re-carving services.",
+    remedy:"Treat pages-per-engineer as a system metric: symptom-based alerts, runbook-per-page, recovery days as policy, and carve the noisy services.",
+    escape:"A short-term hero phase during a migration is fine — with an end date and a debrief that converts their knowledge into runbooks." },
+  { id:"unbounded-retry", name:"Unbounded Retry", aka:"the amplifier", category:"Ops & production",
+    symptom:"A dependency's hiccup becomes a regional event: every client retries in lockstep without jitter; autoscaling adds load mid-impairment; the cascade has three layers.",
+    cause:"Retries were a resilience checkbox; budgets, jitter and calm scaling policies were 'later'.",
+    remedy:"Exponential backoff + full jitter, retry budgets (≤10% of volume), circuit breakers, and autoscaling that sheds before it scales.",
+    escape:"Retry-once-with-jitter for user-initiated actions is usually safe — the budget is still the rule for machines." },
+  { id:"cost-blind-architecture", name:"Cost-Blind Architecture", aka:"the mystery invoice", category:"Ops & production",
+    symptom:"Nobody can say what a request costs; egress and cross-AZ chatter dominate the bill; 'optimization' means deleting whole features at quarter-end.",
+    cause:"Cost never appeared in design reviews; tagging was optional; the finance handoff was an annual surprise.",
+    remedy:"Unit economics per request/tenant tracked like p99; tags enforced; top cost lines reviewed monthly; growth alarms on rate.",
+    escape:"Prototype-stage spend may skip meters — until the first paying tenant arrives." },
+  { id:"shrinkwrap-dr", name:"Shrink-Wrapped DR", aka:"decorative redundancy", category:"Ops & production",
+    symptom:"The DR site exists in the architecture diagram; failover has never carried production load; the generator's breakers were never tested under real transfer.",
+    cause:"DR is bought as insurance and never rehearsed; exercises would 'risk the production-like environment'.",
+    remedy:"Game days with real traffic through the DR path; restore drills at scale; keep observability in an independent failure domain.",
+    escape:"Warm standby that serves a fraction of production traffic weekly is rehearsal, not decoration." },
+  { id:"sev-inflation", name:"Severity Inflation", aka:"the SEV that cried wolf", category:"Ops & production",
+    symptom:"Every blip is a SEV-1; genuine emergencies queue behind ceremony; after-action reviews are scheduled by calendar, not severity.",
+    cause:"Severity was never defined by user impact; declaring high brings help, so incentives push everything up.",
+    remedy:"A written severity matrix keyed to user impact and workaround availability; anyone may declare; wrong-but-corrected beats late; review mis-declarations without blame.",
+    escape:"During active data loss, over-declaring once and correcting is cheaper than under-declaring — the matrix still applies after the first minute." },
 ];

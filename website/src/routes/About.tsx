@@ -28,7 +28,10 @@ export default function About() {
           the accountability loop and the sourced case studies — was merged into this portal as the{" "}
           <Link to="/ai-age" className="text-[color:var(--color-teal-deep)] underline">Age of AI wing</Link> in v3.0, with its vocabulary
           folded into the <Link to="/glossary" className="text-[color:var(--color-teal-deep)] underline">glossary</Link> and its arguments
-          expanded in book chapter 9 and Field Notes 07–10.
+          expanded in book chapter 9 and Field Notes 07–10. Version 4.0 added the{" "}
+          <Link to="/ops" className="text-[color:var(--color-teal-deep)] underline">Field Ops wing</Link> — the run-half of the
+          discipline (incident command, SLOs and error budgets, capacity, cost architecture, migration execution,
+          postmortems) — anchored by twelve sourced real-world incidents and book chapter 14.
         </p>
       </Card>
 

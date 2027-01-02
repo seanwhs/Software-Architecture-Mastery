@@ -10,6 +10,7 @@ import { ANTIPATTERNS } from "./antipatterns";
 import { QUALITY_ATTRIBUTES } from "./quality";
 import { KATAS, DRILLS } from "./katas";
 import { ACCOUNTABILITY_LOOP, AI_FAILURES, AI_PRINCIPLES, AI_USE_CASES, AI_WINS, AUTONOMY_LADDER, OWASP_LLM_TOP10, WORKFLOW_PATTERNS } from "./aiage";
+import { OPS_INCIDENTS, OPS_PRINCIPLES, SEVERITY_MATRIX, STRANGLER_STAGES } from "./ops";
 
 export interface SearchHit {
   title: string;
@@ -47,6 +48,10 @@ const KIND_AI_RISK = "AI risk";
 const KIND_AI_USECASE = "AI use case";
 const KIND_AI_LOOP = "Loop stage";
 const KIND_AI_RUNG = "Autonomy rung";
+const KIND_OPS_PRINCIPLE = "Ops principle";
+const KIND_OPS_INCIDENT = "Incident (sourced)";
+const KIND_OPS_SEV = "Severity";
+const KIND_OPS_STAGE = "Migration stage";
 
 let indexPromise: Promise<IndexedDoc[]> | null = null;
 
@@ -134,6 +139,23 @@ async function buildIndex(): Promise<IndexedDoc[]> {
   for (const l of AUTONOMY_LADDER) {
     const text = `${l.level} ${l.name} ${l.authority} ${l.example} ${l.controls.join(" ")} ${l.blastRadius}`.toLowerCase();
     docs.push({ title: `${l.level} ${l.name} (autonomy rung)`, kind: KIND_AI_RUNG, route: `/ai-age`, text, raw: l.authority });
+  }
+  // v4.0 — the Field Ops wing
+  for (const p of OPS_PRINCIPLES) {
+    const text = `${p.title} ${p.body} ${p.example}`.toLowerCase();
+    docs.push({ title: `${p.title} (ops principle)`, kind: KIND_OPS_PRINCIPLE, route: `/ops`, text, raw: `${p.body} Example: ${p.example}` });
+  }
+  for (const inc of OPS_INCIDENTS) {
+    const text = `${inc.org} ${inc.date} ${inc.sector} ${inc.impact} ${inc.rootCause} ${inc.lesson} ${inc.guard} ${inc.tags.join(" ")}`.toLowerCase();
+    docs.push({ title: `${inc.org} — ${inc.date} (sourced incident)`, kind: KIND_OPS_INCIDENT, route: `/ops`, text, raw: `${inc.impact} ${inc.rootCause}` });
+  }
+  for (const s of SEVERITY_MATRIX) {
+    const text = `${s.sev} ${s.definition} ${s.response} ${s.comms} ${s.example}`.toLowerCase();
+    docs.push({ title: `${s.sev} (severity)`, kind: KIND_OPS_SEV, route: `/ops`, text, raw: s.definition });
+  }
+  for (const st of STRANGLER_STAGES) {
+    const text = `${st.title} ${st.goal} ${st.signals.join(" ")} ${st.trap}`.toLowerCase();
+    docs.push({ title: `${st.title} (migration stage)`, kind: KIND_OPS_STAGE, route: `/ops`, text, raw: st.goal });
   }
   return docs;
 }

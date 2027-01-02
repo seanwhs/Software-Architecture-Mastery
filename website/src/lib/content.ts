@@ -33,6 +33,7 @@ export const DOCUMENT_MANIFEST: DocMeta[] = [
   { id: "ch11", kind: "book", title: "Ch 11 — Pragmatic Design Principles and Patterns", path: "books/ch11.md", module: "M1", order: 11 },
   { id: "ch12", kind: "book", title: "Ch 12 — Distributed Systems: Events, CQRS, Boundaries", path: "books/ch12.md", module: "M4", order: 12 },
   { id: "ch13", kind: "book", title: "Ch 13 — Cloud-Native Delivery and Resilience", path: "books/ch13.md", module: "M5", order: 13 },
+  { id: "ch14", kind: "book", title: "Ch 14 — Operating the Architecture (Field Ops)", path: "books/ch14.md", module: "M5", order: 14 },
   { id: "appendix-a", kind: "book", title: "Appendix A — Glossary", path: "books/appendix-a.md", order: 14 },
   { id: "appendix-b", kind: "book", title: "Appendix B — Sources & Further Reading", path: "books/appendix-b.md", order: 15 },
   { id: "appendix-c", kind: "book", title: "Appendix C — TaskFlow Data Dictionary", path: "books/appendix-c.md", order: 16 },
@@ -58,6 +59,10 @@ export const DOCUMENT_MANIFEST: DocMeta[] = [
   { id: "fn08-context-is-the-new-bottleneck", kind: "essay", title: "Field Note 08 — Context Is the New Bottleneck", path: "essays/fn08-context-is-the-new-bottleneck.md", order: 47 },
   { id: "fn09-evals-are-the-new-test-suite", kind: "essay", title: "Field Note 09 — Evals Are the New Test Suite", path: "essays/fn09-evals-are-the-new-test-suite.md", order: 48 },
   { id: "fn10-the-prompt-is-an-architecture-decision", kind: "essay", title: "Field Note 10 — The Prompt Is an Architecture Decision", path: "essays/fn10-the-prompt-is-an-architecture-decision.md", order: 49 },
+  { id: "fn11-the-diagram-is-not-the-system", kind: "essay", title: "Field Note 11 — The Diagram Is Not the System", path: "essays/fn11-the-diagram-is-not-the-system.md", order: 50 },
+  { id: "fn12-error-budgets-are-contracts", kind: "essay", title: "Field Note 12 — Error Budgets Are Contracts", path: "essays/fn12-error-budgets-are-contracts.md", order: 51 },
+  { id: "fn13-the-cost-of-a-request", kind: "essay", title: "Field Note 13 — The Cost of a Request", path: "essays/fn13-the-cost-of-a-request.md", order: 52 },
+  { id: "fn14-exit-the-building", kind: "essay", title: "Field Note 14 — Exit the Building", path: "essays/fn14-exit-the-building.md", order: 53 },
 ];
 
 export const TUTORIAL_PARTS: DocMeta[] = [

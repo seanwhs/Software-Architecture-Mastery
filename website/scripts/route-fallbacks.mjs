@@ -27,6 +27,8 @@ const routes = [
   "books", "tutorials", "architecture", "training", "lab", "game", "library", "tracker", "about",
   // v3.0 — the Age of AI wing (merged "Architecture First" site)
   "ai-age",
+  // v4.0 — the Field Ops wing (architecture in production)
+  "ops",
   // expansion routes
   "playground", "quiz", "glossary", "cases", "cheatsheets", "decisions",
   // v2.0 expansion routes

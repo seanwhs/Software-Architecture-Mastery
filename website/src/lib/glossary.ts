@@ -151,6 +151,19 @@ const GLOSSARY_EXPANSION: GlossaryTerm[] = [
   { term: "Model version pinning", def: "Fixing the exact model version (and prompt template) a feature uses, with an explicit upgrade process — 'the provider updated it' is not a changelog.", category: "AI-era systems" },
   { term: "Conflict resolution", def: "The policy applied when concurrent writes diverge: last-writer-wins, CRDT merge, region ownership, or ask-the-user. A per-data-type product decision, not an implementation detail.", category: "Distributed systems" },
   { term: "Exactly-once delivery", def: "The transport claim that each message processes once. True exactly-once effects require application-level dedupe (idempotent consumer); treat broker guarantees as exactly-once processing within scoped transactions at best.", category: "Distributed systems" },
+  { term: "Autoscaling", def: "Automatic capacity adjustment from a measured signal. A feedback loop with delays: bound per-step changes, damp with stabilization windows, and scale down slower than up — or the controller amplifies the overload it responds to.", category: "Delivery & ops" },
+  { term: "Admission control", def: "Deciding at the edge whether a request enters the system at all: priority classes, rate limits, adaptive concurrency. Overload becomes an explicit 429 instead of a queue that explodes.", category: "Delivery & ops" },
+  { term: "Backfill", def: "Recomputing historical data through a new pipeline or schema. Run in batches behind the live traffic, idempotently, with progress visible — the migration workhorse that decides your cutover calendar.", category: "Data" },
+  { term: "Change failure rate", def: "The fraction of deployments causing degraded service (DORA metric). Progressive delivery lowers it per incident — a canary failure is 5% of a fleet, not all of it.", category: "Delivery & ops" },
+  { term: "Deployment window", def: "A scheduled interval for risky changes. A guardrail, not a strategy: it bounds who is awake when things break, and it never substitutes for canaries, gates and rehearsed rollbacks.", category: "Delivery & ops" },
+  { term: "Smoke test", def: "A minimal post-deploy verification that the system's critical path actually works — the per-node check that would have caught Knight Capital's mis-deployed server in seconds.", category: "Delivery & ops" },
+  { term: "Synthetic monitoring", def: "Scripted probes that exercise user journeys from outside (login, checkout, search) so you detect breakage before the first real user does. Complements RUM: synthetics test the happy path; users find the rest.", category: "Delivery & ops" },
+  { term: "Trunk-based development", def: "Short-lived branches merged to trunk within days, shipped dark behind flags. Pairs with progressive delivery: small reversible changes are what canaries can actually evaluate.", category: "Delivery & ops" },
+  { term: "Observability", def: "The ability to answer questions about a system's internal state from its outputs — metrics, logs, traces — without shipping new code. The precondition for every other Field Ops practice.", category: "Delivery & ops" },
+  { term: "Status page", def: "The user-facing incident communication surface: what happened, who is affected, what is being done, next update time. Comms on cadence — even when the update is 'no change' — is how trust survives incidents.", category: "Delivery & ops" },
+  { term: "Warm standby", def: "A recovery environment running at reduced capacity, continuously synced. Legitimately rehearsed standby is resilience; never-exercised standby is decorative redundancy — drill failover to know which you have.", category: "Delivery & ops" },
+  { term: "Kill switch", def: "A pre-built, tested control that disables a feature or dependency in one action — the fastest rollback in the industry, and the guard that turns a bad deploy from an outage into a config flip.", category: "Delivery & ops" },
+  { term: "Postmortem", def: "A blameless written review after an incident: impact, timeline from the scribe log, contributing factors plural, luck separated from good, and owned dated action items tracked to retirement.", category: "Delivery & ops" },
   { term: "Information hiding", def: "Designing modules around secrets — implementation decisions that may change — so each module hides something the rest of the system need not know.", category: "Principles" },
   { term: "Connascence", def: "A finer-grained vocabulary for coupling: two components are connascent if a change in one requires a matching change in the other (name, type, position, algorithm…).", category: "Principles" },
   { term: "Postel's law", def: "Be conservative in what you send, liberal in what you accept — at protocol edges. Post-2020 nuance: accept liberally at trust boundaries only after validation, or it becomes a security hole.", category: "Principles" },
@@ -223,7 +236,18 @@ const GLOSSARY_AI_AGE: GlossaryTerm[] = (() => {
     .map((t) => ({ term: t.term, def: t.def, category: "AI-era systems" as const }));
 })();
 
-export const GLOSSARY: GlossaryTerm[] = [...GLOSSARY_CORE, ...GLOSSARY_EXPANSION, ...GLOSSARY_AI_AGE];
+/** v4.0 — the Field Ops wing's vocabulary, imported from the ops module and
+ *  de-duplicated at load time (same runtime guard as the AI-age merge). */
+import { OPS_GLOSSARY_EXTRA } from "./ops";
+
+const GLOSSARY_OPS: GlossaryTerm[] = (() => {
+  const existing = new Set([...GLOSSARY_CORE, ...GLOSSARY_EXPANSION, ...GLOSSARY_AI_AGE].map((t) => t.term.toLowerCase()));
+  return OPS_GLOSSARY_EXTRA
+    .filter((t) => !existing.has(t.term.toLowerCase()))
+    .map((t) => ({ term: t.term, def: t.def, category: "Delivery & ops" as const }));
+})();
+
+export const GLOSSARY: GlossaryTerm[] = [...GLOSSARY_CORE, ...GLOSSARY_EXPANSION, ...GLOSSARY_AI_AGE, ...GLOSSARY_OPS];
 
 export const GLOSSARY_CATEGORIES: GlossaryCategory[] = [
   "Principles", "Architecture", "Data", "Distributed systems", "Delivery & ops", "Security", "Frontend", "AI-era systems",

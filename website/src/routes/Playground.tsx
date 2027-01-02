@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Calculator, Gauge, Timer, Layers, Hourglass } from "lucide-react";
+import { Calculator, Gauge, Timer, Layers, Hourglass, Coins } from "lucide-react";
 import { Card, SectionTitle, Badge } from "../components/ui/card";
 import { cn } from "../lib/utils";
+import { burnAlerts, burnRate, sloBudget, unitEconomics } from "../lib/ops";
 
 /** Numeric field with label + optional unit suffix. */
 function NumField({ id, label, value, onChange, step = "1", min = "0", max, suffix, hint }: {
@@ -222,12 +223,75 @@ function RateLimitTool() {
   );
 }
 
+function SloTool() {
+  const [target, setTarget] = useState(99.9);
+  const [rps, setRps] = useState(500);
+  const [bad, setBad] = useState(2);
+  const budget = useMemo(() => sloBudget(target / 100, 28, rps * 86400), [target, rps]);
+  const burn = useMemo(() => burnRate(target / 100, 1, bad * 3600, rps * 3600), [target, rps, bad]);
+  const alerts = useMemo(() => burnAlerts(burn, burn), [burn]);
+  const page = alerts.find((a) => a.fires && a.sev === "page");
+  return (
+    <ToolCard title="Error budget & burn rate" icon={Timer} blurb="28-day budget from target and traffic, plus the burn rate for a bad hour — the two numbers every reliability conversation starts from.">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <NumField id="s-target" label="SLO target" value={target} onChange={setTarget} step="0.01" min="99" max="99.99" suffix="%" />
+        <NumField id="s-rps" label="Traffic" value={rps} onChange={setRps} step="10" min="10" suffix="req/s" />
+        <NumField id="s-bad" label="Bad requests this hour" value={bad} onChange={setBad} step="100" min="0" suffix="req/h" />
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-4">
+        <Out label="Budget (28d)" value={budget.budgetRequests.toLocaleString(undefined, { maximumFractionDigits: 0 })} />
+        <Out label="Full-outage minutes" value={budget.budgetMinutes.toLocaleString(undefined, { maximumFractionDigits: 1 })} tone="warn" />
+        <Out label="Burn rate (this hour)" value={`${burn.toLocaleString(undefined, { maximumFractionDigits: 1 })}×`} tone={burn >= 14.4 ? "bad" : burn >= 6 ? "warn" : "good"} />
+        <Out label="Alert verdict" value={page ? "PAGE (fast burn)" : burn >= 1 ? "ticket (slow burn)" : "quiet"} tone={page ? "bad" : burn >= 1 ? "warn" : "good"} />
+      </div>
+      <p className="mt-3 text-xs leading-5 text-[color:var(--color-inksub)]">
+        Multiwindow alerting (SRE Workbook ch. 5) pages only when short AND long windows agree; this single-window verdict is the intuition. {budget.perDay.toLocaleString(undefined, { maximumFractionDigits: 0 })} bad requests/day is the sustainable pace.
+      </p>
+    </ToolCard>
+  );
+}
+
+function CostTool() {
+  const [reqsM, setReqsM] = useState(30);
+  const [compute, setCompute] = useState(8);
+  const [egress, setEgress] = useState(600);
+  const [fixed, setFixed] = useState(450);
+  const [revenue, setRevenue] = useState(2200);
+  const econ = useMemo(() => unitEconomics({
+    monthlyRequests: reqsM * 1_000_000, computePerMillion: compute,
+    storageGb: 250, storagePerGbMonth: 0.02, egressGb: egress, egressPerGb: 0.09,
+    fixedMonthly: fixed, revenueMonthly: revenue,
+  }), [reqsM, compute, egress, fixed, revenue]);
+  return (
+    <ToolCard title="Unit economics" icon={Coins} blurb="Cost per request from compute, egress and fixed lines — the architecture shadow on the bill, and the gross margin at your current price.">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <NumField id="c-reqs" label="Traffic" value={reqsM} onChange={setReqsM} step="1" min="1" suffix="M req/mo" />
+        <NumField id="c-compute" label="Compute cost" value={compute} onChange={setCompute} step="0.5" min="0.5" suffix="$/M req" />
+        <NumField id="c-egress" label="Egress" value={egress} onChange={setEgress} step="50" min="10" suffix="GB/mo" />
+        <NumField id="c-fixed" label="Fixed infra" value={fixed} onChange={setFixed} step="10" min="0" suffix="$/mo" />
+        <NumField id="c-revenue" label="Revenue" value={revenue} onChange={setRevenue} step="50" min="0" suffix="$/mo" />
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-4">
+        <Out label="Infra total" value={`$${econ.total.toLocaleString(undefined, { maximumFractionDigits: 0 })}/mo`} />
+        <Out label="Per 1k requests" value={`$${(econ.perRequest * 1000).toLocaleString(undefined, { maximumFractionDigits: 4 })}`} />
+        <Out label="Per M requests" value={`$${econ.perMillion.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} />
+        <Out label="Gross margin" value={`${econ.marginPct.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`} tone={econ.marginPct < 0 ? "bad" : econ.marginPct < 40 ? "warn" : "good"} />
+      </div>
+      <p className="mt-3 text-xs leading-5 text-[color:var(--color-inksub)]">
+        Shares: compute {econ.shares.compute.toLocaleString(undefined, { maximumFractionDigits: 0 })}%, storage+egress {econ.shares.data.toLocaleString(undefined, { maximumFractionDigits: 0 })}%, fixed {econ.shares.fixed.toLocaleString(undefined, { maximumFractionDigits: 0 })}%. Egress-heavy means the topology is chattier than the design intended — fix it in the architecture, not the contract.
+      </p>
+    </ToolCard>
+  );
+}
+
 const TOOLS = [
   { id: "availability", title: "Availability", icon: Gauge },
   { id: "queueing", title: "Queueing", icon: Hourglass },
   { id: "cache", title: "Cache AMAT", icon: Timer },
   { id: "sharding", title: "Sharding", icon: Layers },
   { id: "ratelimit", title: "Rate limiting", icon: Calculator },
+  { id: "slo", title: "Error budget", icon: Timer },
+  { id: "cost", title: "Unit economics", icon: Coins },
 ];
 
 export default function Playground() {
@@ -236,7 +300,7 @@ export default function Playground() {
       <SectionTitle
         kicker="Architecture toolbox"
         title="Run the numbers"
-        sub="Five live calculators for the arithmetic every architect argues about: downtime budgets, queue blow-ups, cache economics, shard capacity and rate limits. Everything computes locally, instantly."
+        sub="Seven live calculators for the arithmetic every architect argues about: downtime budgets, queue blow-ups, cache economics, shard capacity, rate limits, error budgets and unit economics. Everything computes locally, instantly."
       />
       <div className="flex flex-wrap gap-2">
         {TOOLS.map((t) => (
@@ -251,6 +315,8 @@ export default function Playground() {
         <div id="cache"><CacheTool /></div>
         <div id="sharding"><ShardingTool /></div>
         <div id="ratelimit"><RateLimitTool /></div>
+        <div id="slo"><SloTool /></div>
+        <div id="cost"><CostTool /></div>
       </div>
       <Card className="border-l-4 border-l-[color:var(--color-orange)]">
         <div className="flex items-center gap-2"><Badge tone="orange">How to use these</Badge></div>
